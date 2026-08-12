@@ -4,29 +4,46 @@ const navGroups = [
   {
     label: 'Main',
     items: [
-      { label: 'Dashboard',          path: '/dashboard',            icon: '📊' },
-      { label: 'Live Feed',          path: '/live-feed',            icon: '📷' },
+      { label: 'Dashboard',            path: '/dashboard',              icon: '📊' },
+      { label: 'Live Feed',            path: '/live-feed',              icon: '📷' },
     ],
   },
   {
-    label: 'Detection',
+    label: 'AI Detection',
     items: [
-      { label: 'Incidents',          path: '/incidents',            icon: '⚡' },
-      { label: 'Alerts',             path: '/alerts',               icon: '🔔' },
+      { label: 'Object Detection',     path: '/object-detection',       icon: '🎯' },
+      { label: 'Behaviour Analysis',   path: '/behaviour-analysis',     icon: '🕴️' },
+    ],
+  },
+  {
+    label: 'Incidents',
+    items: [
+      { label: 'Risk Scoring',         path: '/risk-scoring',           icon: '⚡' },
+      { label: 'Incidents',            path: '/incidents',              icon: '📋' },
+      { label: 'Alerts',               path: '/alerts',                 icon: '🔔' },
+    ],
+  },
+  {
+    label: 'Reports',
+    items: [
+      { label: 'AI Reports',           path: '/reports',                icon: '📄' },
+      { label: 'Analytics',            path: '/analytics',              icon: '📈' },
     ],
   },
   {
     label: 'Management',
     items: [
-      { label: 'Camera Registration',path: '/camera-registration',  icon: '🎥' },
-      { label: 'AI Reports',         path: '/reports',              icon: '📄' },
-      { label: 'Analytics',          path: '/analytics',            icon: '📈' },
+      { label: 'Camera Registration',  path: '/camera-registration',    icon: '🎥' },
+      { label: 'Camera Location Map',  path: '/camera-location-map',    icon: '🗺️' },
+      { label: 'User Management',      path: '/user-management',        icon: '👥' },
+      { label: 'Notifications Config', path: '/notifications-config',   icon: '📡' },
     ],
   },
   {
     label: 'Account',
     items: [
-      { label: 'Settings',           path: '/settings',             icon: '⚙️'  },
+      { label: 'Profile',              path: '/profile',                icon: '👤' },
+      { label: 'Settings',             path: '/settings',               icon: '⚙️' },
     ],
   },
 ];
@@ -85,7 +102,7 @@ export default function Sidebar() {
         >
           <span>🚪</span> Logout
         </button>
-        <p className="text-xs text-slate-600 text-center mt-2">v1.0.0 — Week 2</p>
+        <p className="text-xs text-slate-600 text-center mt-2">v1.0.0 — CAMARD AI</p>
       </div>
 
     </aside>
