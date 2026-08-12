@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -67,7 +67,11 @@ export default function LoginPage() {
 
         </form>
 
-        <p className="text-center text-slate-500 text-xs mt-6">
+        <p className="text-center text-slate-400 text-sm mt-6">
+          Don't have an account?{' '}
+          <Link to="/register" className="text-blue-400 hover:underline">Register</Link>
+        </p>
+        <p className="text-center text-slate-600 text-xs mt-3">
           &copy; {new Date().getFullYear()} CAMARD AI. All rights reserved.
         </p>
       </div>
