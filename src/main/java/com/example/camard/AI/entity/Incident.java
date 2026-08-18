@@ -5,107 +5,90 @@ import com.example.camard.AI.enums.IncidentType;
 import com.example.camard.AI.enums.RiskLevel;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
-/**
- * Entity representing a security incident detected by the AI system
- */
 @Entity
 @Table(name = "incidents")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
 public class Incident {
-
-    /**
-     * Unique identifier for the incident
-     */
+    
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
-    /**
-     * Type of incident detected
-     */
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 30)
-    private IncidentType incidentType;
-
-    /**
-     * Specific object or person detected
-     */
-    @Column(length = 200)
-    private String detectedObject;
-
-    /**
-     * Risk score calculated by AI (0-100)
-     */
-    @Column(nullable = false)
-    private Double riskScore;
-
-    /**
-     * Risk level based on the score
-     */
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
-    private RiskLevel riskLevel;
-
-    /**
-     * Detailed description of the incident
-     */
-    @Column(columnDefinition = "TEXT")
-    private String description;
-
-    /**
-     * Time when the incident was detected
-     */
-    @Column(nullable = false)
-    private LocalDateTime incidentTime;
-
-    /**
-     * File path to the incident snapshot image
-     */
-    @Column(length = 500)
-    private String imagePath;
-
-    /**
-     * File path to the incident video recording
-     */
-    @Column(length = 500)
-    private String videoPath;
-
-    /**
-     * Current status of the incident
-     */
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
-    @Builder.Default
-    private IncidentStatus status = IncidentStatus.DETECTED;
-
-    /**
-     * Timestamp when the incident record was created
-     */
-    @CreationTimestamp
-    @Column(nullable = false, updatable = false)
-    private LocalDateTime createdAt;
-
-    /**
-     * Many incidents belong to one camera
-     */
+    
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "camera_id", nullable = false)
     private Camera camera;
-
-    /**
-     * One incident can trigger many notifications
-     */
-    @OneToMany(mappedBy = "incident", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private List<Notification> notifications;
+    
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private IncidentType incidentType;
+    
+    @Column(columnDefinition = "TEXT")
+    private String description;
+    
+    @Column(name = "detected_object")
+    private String detectedObject;
+    
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private RiskLevel riskLevel;
+    
+    @Column(name = "risk_score")
+    private Double riskScore;
+    
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private IncidentStatus status = IncidentStatus.PENDING;
+    
+    private String location;
+    
+    @Column(name = "image_url")
+    private String imageUrl;
+    
+    @Column(name = "video_url")
+    private String videoUrl;
+    
+    @Column(name = "detected_at")
+    private LocalDateTime detectedAt;
+    
+    @Column(name = "acknowledged_at")
+    private LocalDateTime acknowledgedAt;
+    
+    @Column(name = "resolved_at")
+    private LocalDateTime resolvedAt;
+    
+    @Column(name = "acknowledged_by")
+    private String acknowledgedBy;
+    
+    @Column(name = "resolved_by")
+    private String resolvedBy;
+    
+    @Column(columnDefinition = "TEXT")
+    private String notes;
+    
+    @Column(name = "created_at")
+    private LocalDateTime createdAt;
+    
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
+    
+    @PrePersist
+    protected void onCreate() {
+        createdAt = LocalDateTime.now();
+        updatedAt = LocalDateTime.now();
+        if (detectedAt == null) {
+            detectedAt = LocalDateTime.now();
+        }
+    }
+    
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = LocalDateTime.now();
+    }
 }

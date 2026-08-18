@@ -6,6 +6,11 @@ package com.example.camard.AI.enums;
 public enum IncidentStatus {
     
     /**
+     * Incident is pending review
+     */
+    PENDING,
+    
+    /**
      * Incident has been detected and reported
      */
     DETECTED,

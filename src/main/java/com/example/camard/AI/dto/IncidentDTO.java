@@ -69,22 +69,48 @@ public class IncidentDTO {
     private String description;
 
     /**
+     * Location where incident occurred
+     */
+    private String location;
+
+    /**
+     * Image URL
+     */
+    @Size(max = 500, message = "Image URL must not exceed 500 characters")
+    private String imageUrl;
+
+    /**
+     * Video URL
+     */
+    @Size(max = 500, message = "Video URL must not exceed 500 characters")
+    private String videoUrl;
+
+    /**
      * Time when incident was detected
      */
-    @NotNull(message = "Incident time is required")
+    private LocalDateTime detectedAt;
+
+    /**
+     * Incident time (alias for detectedAt for backward compatibility)
+     */
     private LocalDateTime incidentTime;
 
     /**
-     * Image path
+     * Image path (backward compatibility)
      */
     @Size(max = 500, message = "Image path must not exceed 500 characters")
     private String imagePath;
 
     /**
-     * Video path
+     * Video path (backward compatibility)
      */
     @Size(max = 500, message = "Video path must not exceed 500 characters")
     private String videoPath;
+
+    /**
+     * Additional notes
+     */
+    private String notes;
 
     /**
      * Incident status

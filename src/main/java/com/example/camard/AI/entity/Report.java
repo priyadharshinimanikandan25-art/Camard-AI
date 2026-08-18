@@ -3,84 +3,79 @@ package com.example.camard.AI.entity;
 import com.example.camard.AI.enums.ReportType;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-/**
- * Entity representing a generated report in the system
- */
 @Entity
 @Table(name = "reports")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
 public class Report {
-
-    /**
-     * Unique identifier for the report
-     */
+    
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
-    /**
-     * Name/title of the report
-     */
-    @Column(nullable = false, length = 200)
-    private String reportName;
-
-    /**
-     * Type of report (DAILY, WEEKLY, MONTHLY, CUSTOM, etc.)
-     */
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 30)
-    private ReportType reportType;
-
-    /**
-     * Date for which the report was generated
-     */
+    
     @Column(nullable = false)
-    private LocalDate generatedDate;
-
-    /**
-     * Start date of the report period (for range-based reports)
-     */
-    private LocalDate startDate;
-
-    /**
-     * End date of the report period (for range-based reports)
-     */
-    private LocalDate endDate;
-
-    /**
-     * File path to the generated report document
-     */
-    @Column(length = 500)
-    private String filePath;
-
-    /**
-     * Report summary or key findings
-     */
+    private String reportName;
+    
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private ReportType reportType;
+    
     @Column(columnDefinition = "TEXT")
-    private String summary;
-
-    /**
-     * Timestamp when the report was created
-     */
-    @CreationTimestamp
-    @Column(nullable = false, updatable = false)
+    private String description;
+    
+    @Column(name = "start_date")
+    private LocalDate startDate;
+    
+    @Column(name = "end_date")
+    private LocalDate endDate;
+    
+    @Column(name = "total_incidents")
+    private Integer totalIncidents = 0;
+    
+    @Column(name = "high_risk_incidents")
+    private Integer highRiskIncidents = 0;
+    
+    @Column(name = "medium_risk_incidents")
+    private Integer mediumRiskIncidents = 0;
+    
+    @Column(name = "low_risk_incidents")
+    private Integer lowRiskIncidents = 0;
+    
+    @Column(name = "total_cameras")
+    private Integer totalCameras = 0;
+    
+    @Column(name = "active_cameras")
+    private Integer activeCameras = 0;
+    
+    @Column(name = "file_path")
+    private String filePath;
+    
+    @Column(name = "file_size")
+    private Long fileSize;
+    
+    private String status = "COMPLETED";
+    
+    @Column(name = "generated_by")
+    private String generatedBy;
+    
+    @Column(name = "generated_at")
+    private LocalDateTime generatedAt;
+    
+    @Column(name = "created_at")
     private LocalDateTime createdAt;
-
-    /**
-     * User who generated the report
-     */
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "generated_by", nullable = false)
-    private User generatedBy;
+    
+    @PrePersist
+    protected void onCreate() {
+        createdAt = LocalDateTime.now();
+        if (generatedAt == null) {
+            generatedAt = LocalDateTime.now();
+        }
+    }
 }

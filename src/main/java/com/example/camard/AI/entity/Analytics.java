@@ -2,103 +2,76 @@ package com.example.camard.AI.entity;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-/**
- * Entity representing system analytics and metrics
- */
 @Entity
 @Table(name = "analytics")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
 public class Analytics {
-
-    /**
-     * Unique identifier for the analytics record
-     */
+    
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
-    /**
-     * Total number of incidents detected
-     */
+    
     @Column(nullable = false)
-    @Builder.Default
-    private Integer totalIncidents = 0;
-
-    /**
-     * Number of high-risk incidents
-     */
-    @Column(nullable = false)
-    @Builder.Default
-    private Integer highRiskIncidents = 0;
-
-    /**
-     * Number of medium-risk incidents
-     */
-    @Column(nullable = false)
-    @Builder.Default
-    private Integer mediumRiskIncidents = 0;
-
-    /**
-     * Number of low-risk incidents
-     */
-    @Column(nullable = false)
-    @Builder.Default
-    private Integer lowRiskIncidents = 0;
-
-    /**
-     * Number of critical-risk incidents
-     */
-    @Column(nullable = false)
-    @Builder.Default
-    private Integer criticalRiskIncidents = 0;
-
-    /**
-     * Camera utilization percentage (0-100)
-     */
-    @Column(nullable = false)
-    @Builder.Default
-    private Double cameraUtilization = 0.0;
-
-    /**
-     * Number of active cameras
-     */
-    @Column(nullable = false)
-    @Builder.Default
+    private LocalDate date;
+    
+    @Column(name = "total_cameras")
+    private Integer totalCameras = 0;
+    
+    @Column(name = "active_cameras")
     private Integer activeCameras = 0;
-
-    /**
-     * Number of inactive cameras
-     */
-    @Column(nullable = false)
-    @Builder.Default
+    
+    @Column(name = "inactive_cameras")
     private Integer inactiveCameras = 0;
-
-    /**
-     * Average response time in minutes
-     */
-    private Double averageResponseTime;
-
-    /**
-     * Date for which analytics were generated
-     */
-    @Column(nullable = false)
-    private LocalDate generatedDate;
-
-    /**
-     * Timestamp when the analytics record was created
-     */
-    @CreationTimestamp
-    @Column(nullable = false, updatable = false)
+    
+    @Column(name = "total_incidents")
+    private Integer totalIncidents = 0;
+    
+    @Column(name = "high_risk_incidents")
+    private Integer highRiskIncidents = 0;
+    
+    @Column(name = "medium_risk_incidents")
+    private Integer mediumRiskIncidents = 0;
+    
+    @Column(name = "low_risk_incidents")
+    private Integer lowRiskIncidents = 0;
+    
+    @Column(name = "resolved_incidents")
+    private Integer resolvedIncidents = 0;
+    
+    @Column(name = "pending_incidents")
+    private Integer pendingIncidents = 0;
+    
+    @Column(name = "false_alarms")
+    private Integer falseAlarms = 0;
+    
+    @Column(name = "detection_accuracy")
+    private Double detectionAccuracy = 0.0;
+    
+    @Column(name = "avg_response_time")
+    private Double avgResponseTime = 0.0; // in minutes
+    
+    @Column(name = "created_at")
     private LocalDateTime createdAt;
+    
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
+    
+    @PrePersist
+    protected void onCreate() {
+        createdAt = LocalDateTime.now();
+        updatedAt = LocalDateTime.now();
+    }
+    
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = LocalDateTime.now();
+    }
 }

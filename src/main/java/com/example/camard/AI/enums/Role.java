@@ -13,26 +13,26 @@ public enum Role {
     ADMIN,
     
     /**
-     * Security Personnel - Monitor and respond to incidents
-     * Can view cameras and incidents
+     * Security Officer - Monitor and respond to incidents
+     * Can view cameras, live monitoring, and incidents
      */
     SECURITY,
     
     /**
-     * Head of Department - Departmental oversight
-     * Can view reports and analytics for their department
+     * Manager - Departmental oversight
+     * Can manage cameras, view reports and analytics
      */
-    HOD,
+    MANAGER,
     
     /**
-     * Principal - Institution-wide oversight
-     * Can view dashboard and all reports
+     * Operator - Day-to-day operations
+     * Can manage cameras, monitor live feeds, and handle notifications
      */
-    PRINCIPAL,
+    OPERATOR,
     
     /**
-     * Staff - Limited access
-     * Read-only access to specific resources
+     * Viewer - Read-only access
+     * Can view cameras, reports, and notifications only
      */
-    STAFF
+    VIEWER
 }

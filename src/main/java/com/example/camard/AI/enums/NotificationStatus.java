@@ -6,6 +6,11 @@ package com.example.camard.AI.enums;
 public enum NotificationStatus {
     
     /**
+     * Notification has not been read
+     */
+    UNREAD,
+    
+    /**
      * Notification is pending to be sent
      */
     PENDING,

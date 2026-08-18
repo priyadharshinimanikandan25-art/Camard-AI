@@ -2,133 +2,151 @@ package com.example.camard.AI.service.impl;
 
 import com.example.camard.AI.dto.CameraDTO;
 import com.example.camard.AI.entity.Camera;
-import com.example.camard.AI.entity.CameraLocation;
 import com.example.camard.AI.enums.CameraStatus;
-import com.example.camard.AI.exception.CameraNotFoundException;
-import com.example.camard.AI.exception.DuplicateCameraNameException;
-import com.example.camard.AI.exception.ResourceNotFoundException;
-import com.example.camard.AI.mapper.CameraMapper;
-import com.example.camard.AI.repository.CameraLocationRepository;
 import com.example.camard.AI.repository.CameraRepository;
 import com.example.camard.AI.service.CameraService;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.Map;
 
-/**
- * Implementation of CameraService
- */
-@Slf4j
 @Service
 @RequiredArgsConstructor
+@Transactional
 public class CameraServiceImpl implements CameraService {
-
+    
     private final CameraRepository cameraRepository;
-    private final CameraLocationRepository locationRepository;
-    private final CameraMapper cameraMapper;
-
+    
     @Override
-    @Transactional
-    public CameraDTO registerCamera(CameraDTO cameraDTO) {
-        log.info("Registering new camera: {}", cameraDTO.getCameraName());
-
+    public Camera createCamera(CameraDTO dto) {
         // Check if camera name already exists
-        if (cameraRepository.existsByCameraName(cameraDTO.getCameraName())) {
-            throw new DuplicateCameraNameException(cameraDTO.getCameraName());
+        if (cameraRepository.existsByCameraName(dto.getCameraName())) {
+            throw new RuntimeException("Camera with name '" + dto.getCameraName() + "' already exists");
         }
-
-        // Get location
-        CameraLocation location = locationRepository.findById(cameraDTO.getLocationId())
-                .orElseThrow(() -> new ResourceNotFoundException("Location", "id", cameraDTO.getLocationId()));
-
-        // Create camera entity
-        Camera camera = cameraMapper.toEntity(cameraDTO, location);
-        camera = cameraRepository.save(camera);
-
-        log.info("Camera registered successfully: {}", camera.getCameraName());
-        return cameraMapper.toDTO(camera);
+        
+        Camera camera = new Camera();
+        camera.setCameraName(dto.getCameraName());
+        camera.setCameraType(dto.getCameraType());
+        camera.setCameraUrl(dto.getCameraUrl());
+        camera.setDeviceIndex(dto.getDeviceIndex());
+        camera.setOrganizationName(dto.getOrganizationName());
+        camera.setBuilding(dto.getBuilding());
+        camera.setFloor(dto.getFloor());
+        camera.setRoom(dto.getRoom());
+        camera.setDepartment(dto.getDepartment());
+        camera.setStatus(dto.getStatus() != null ? dto.getStatus() : CameraStatus.ACTIVE);
+        camera.setLatitude(dto.getLatitude());
+        camera.setLongitude(dto.getLongitude());
+        
+        return cameraRepository.save(camera);
     }
-
+    
     @Override
-    public List<CameraDTO> getAllCameras() {
-        log.info("Fetching all cameras");
-        return cameraRepository.findAll().stream()
-                .map(cameraMapper::toDTO)
-                .collect(Collectors.toList());
-    }
-
-    @Override
-    public CameraDTO getCameraById(Long cameraId) {
-        log.info("Fetching camera by ID: {}", cameraId);
-        Camera camera = cameraRepository.findById(cameraId)
-                .orElseThrow(() -> new CameraNotFoundException(cameraId));
-        return cameraMapper.toDTO(camera);
-    }
-
-    @Override
-    @Transactional
-    public CameraDTO updateCamera(Long cameraId, CameraDTO cameraDTO) {
-        log.info("Updating camera with ID: {}", cameraId);
-
-        Camera camera = cameraRepository.findById(cameraId)
-                .orElseThrow(() -> new CameraNotFoundException(cameraId));
-
+    public Camera updateCamera(Long id, CameraDTO dto) {
+        Camera camera = getCameraById(id);
+        
         // Check if new name conflicts with existing camera
-        if (cameraDTO.getCameraName() != null && 
-            !camera.getCameraName().equals(cameraDTO.getCameraName()) &&
-            cameraRepository.existsByCameraName(cameraDTO.getCameraName())) {
-            throw new DuplicateCameraNameException(cameraDTO.getCameraName());
+        if (!camera.getCameraName().equals(dto.getCameraName()) 
+            && cameraRepository.existsByCameraName(dto.getCameraName())) {
+            throw new RuntimeException("Camera with name '" + dto.getCameraName() + "' already exists");
         }
-
-        // Get location if changed
-        CameraLocation location = null;
-        if (cameraDTO.getLocationId() != null && !camera.getLocation().getId().equals(cameraDTO.getLocationId())) {
-            location = locationRepository.findById(cameraDTO.getLocationId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Location", "id", cameraDTO.getLocationId()));
+        
+        camera.setCameraName(dto.getCameraName());
+        camera.setCameraType(dto.getCameraType());
+        camera.setCameraUrl(dto.getCameraUrl());
+        camera.setDeviceIndex(dto.getDeviceIndex());
+        camera.setOrganizationName(dto.getOrganizationName());
+        camera.setBuilding(dto.getBuilding());
+        camera.setFloor(dto.getFloor());
+        camera.setRoom(dto.getRoom());
+        camera.setDepartment(dto.getDepartment());
+        camera.setStatus(dto.getStatus());
+        camera.setLatitude(dto.getLatitude());
+        camera.setLongitude(dto.getLongitude());
+        
+        return cameraRepository.save(camera);
+    }
+    
+    @Override
+    public void deleteCamera(Long id) {
+        if (!cameraRepository.existsById(id)) {
+            throw new RuntimeException("Camera not found with id: " + id);
         }
-
-        cameraMapper.updateEntityFromDTO(camera, cameraDTO, location);
-        camera = cameraRepository.save(camera);
-
-        log.info("Camera updated successfully: {}", camera.getCameraName());
-        return cameraMapper.toDTO(camera);
+        cameraRepository.deleteById(id);
     }
-
+    
     @Override
-    @Transactional
-    public void deleteCamera(Long cameraId) {
-        log.info("Deleting camera with ID: {}", cameraId);
-        Camera camera = cameraRepository.findById(cameraId)
-                .orElseThrow(() -> new CameraNotFoundException(cameraId));
-        cameraRepository.delete(camera);
-        log.info("Camera deleted successfully: {}", camera.getCameraName());
+    @Transactional(readOnly = true)
+    public Camera getCameraById(Long id) {
+        return cameraRepository.findById(id)
+            .orElseThrow(() -> new RuntimeException("Camera not found with id: " + id));
     }
-
+    
     @Override
-    public List<CameraDTO> getCamerasByStatus(CameraStatus status) {
-        log.info("Fetching cameras by status: {}", status);
-        return cameraRepository.findByStatus(status).stream()
-                .map(cameraMapper::toDTO)
-                .collect(Collectors.toList());
+    @Transactional(readOnly = true)
+    public Camera getCameraByName(String cameraName) {
+        return cameraRepository.findByCameraName(cameraName)
+            .orElseThrow(() -> new RuntimeException("Camera not found with name: " + cameraName));
     }
-
+    
     @Override
-    public List<CameraDTO> getCamerasByBuilding(String building) {
-        log.info("Fetching cameras by building: {}", building);
-        return cameraRepository.findByBuilding(building).stream()
-                .map(cameraMapper::toDTO)
-                .collect(Collectors.toList());
+    @Transactional(readOnly = true)
+    public List<Camera> getAllCameras() {
+        return cameraRepository.findAll();
     }
-
+    
     @Override
-    public List<CameraDTO> getCamerasByDepartment(String department) {
-        log.info("Fetching cameras by department: {}", department);
-        return cameraRepository.findByDepartment(department).stream()
-                .map(cameraMapper::toDTO)
-                .collect(Collectors.toList());
+    @Transactional(readOnly = true)
+    public List<Camera> getCamerasByStatus(CameraStatus status) {
+        return cameraRepository.findByStatus(status);
+    }
+    
+    @Override
+    @Transactional(readOnly = true)
+    public List<Camera> getCamerasByOrganization(String organizationName) {
+        return cameraRepository.findByOrganizationName(organizationName);
+    }
+    
+    @Override
+    public Camera updateCameraStatus(Long id, CameraStatus status) {
+        Camera camera = getCameraById(id);
+        camera.setStatus(status);
+        if (status == CameraStatus.ACTIVE) {
+            camera.setLastActive(LocalDateTime.now());
+        }
+        return cameraRepository.save(camera);
+    }
+    
+    @Override
+    @Transactional(readOnly = true)
+    public Map<String, Long> getCameraStats() {
+        Map<String, Long> stats = new HashMap<>();
+        stats.put("total", getTotalCameras());
+        stats.put("active", getActiveCameras());
+        stats.put("inactive", getInactiveCameras());
+        stats.put("maintenance", cameraRepository.countByStatus(CameraStatus.MAINTENANCE));
+        return stats;
+    }
+    
+    @Override
+    @Transactional(readOnly = true)
+    public long getTotalCameras() {
+        return cameraRepository.count();
+    }
+    
+    @Override
+    @Transactional(readOnly = true)
+    public long getActiveCameras() {
+        return cameraRepository.countByStatus(CameraStatus.ACTIVE);
+    }
+    
+    @Override
+    @Transactional(readOnly = true)
+    public long getInactiveCameras() {
+        return cameraRepository.countByStatus(CameraStatus.INACTIVE);
     }
 }

@@ -2,77 +2,61 @@ package com.example.camard.AI.entity;
 
 import com.example.camard.AI.enums.NotificationStatus;
 import com.example.camard.AI.enums.NotificationType;
+import com.example.camard.AI.enums.RiskLevel;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
 
-/**
- * Entity representing a notification sent to users about incidents
- */
 @Entity
 @Table(name = "notifications")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
 public class Notification {
-
-    /**
-     * Unique identifier for the notification
-     */
+    
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
-    /**
-     * Type of notification (EMAIL, SMS, PUSH, ALERT, INFO)
-     */
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
-    private NotificationType notificationType;
-
-    /**
-     * Notification message content
-     */
-    @Column(nullable = false, columnDefinition = "TEXT")
+    
+    @Column(nullable = false)
+    private String title;
+    
+    @Column(columnDefinition = "TEXT")
     private String message;
-
-    /**
-     * Time when the notification was sent
-     */
-    @CreationTimestamp
-    @Column(nullable = false, updatable = false)
-    private LocalDateTime sentTime;
-
-    /**
-     * Delivery status of the notification
-     */
+    
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
-    @Builder.Default
-    private NotificationStatus status = NotificationStatus.PENDING;
-
-    /**
-     * Time when the notification was read
-     */
-    private LocalDateTime readTime;
-
-    /**
-     * Many notifications belong to one incident
-     */
+    @Column(nullable = false)
+    private NotificationType notificationType;
+    
+    @Enumerated(EnumType.STRING)
+    private RiskLevel riskLevel;
+    
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private NotificationStatus status = NotificationStatus.UNREAD;
+    
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "incident_id", nullable = false)
+    @JoinColumn(name = "incident_id")
     private Incident incident;
-
-    /**
-     * Many notifications belong to one user (recipient)
-     */
+    
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id", nullable = false)
-    private User user;
+    @JoinColumn(name = "camera_id")
+    private Camera camera;
+    
+    @Column(name = "user_email")
+    private String userEmail;
+    
+    @Column(name = "created_at")
+    private LocalDateTime createdAt;
+    
+    @Column(name = "read_at")
+    private LocalDateTime readAt;
+    
+    @PrePersist
+    protected void onCreate() {
+        createdAt = LocalDateTime.now();
+    }
 }

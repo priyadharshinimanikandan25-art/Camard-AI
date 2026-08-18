@@ -56,9 +56,38 @@ public class CameraDTO {
     private String organizationName;
 
     /**
+     * Building name
+     */
+    private String building;
+
+    /**
+     * Floor number or name
+     */
+    private String floor;
+
+    /**
+     * Room number or name
+     */
+    private String room;
+
+    /**
+     * Department name
+     */
+    private String department;
+
+    /**
+     * Latitude coordinate
+     */
+    private Double latitude;
+
+    /**
+     * Longitude coordinate
+     */
+    private Double longitude;
+
+    /**
      * Location ID - foreign key reference
      */
-    @NotNull(message = "Location ID is required")
     private Long locationId;
 
     /**
