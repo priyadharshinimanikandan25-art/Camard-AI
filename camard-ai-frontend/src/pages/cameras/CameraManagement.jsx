@@ -1,4 +1,4 @@
-import { useState, useContext } from 'react'
+import { useState, useContext, useEffect } from 'react'
 import { AuthContext } from '../../context/AuthContext'
 import {
   FaCamera,
@@ -12,9 +12,11 @@ import {
   FaMapMarkerAlt,
   FaBuilding,
   FaVideo,
+  FaSpinner,
 } from 'react-icons/fa'
 import DashboardLayout from '../../components/layout/DashboardLayout'
 import toast from 'react-hot-toast'
+import { getAllCameras, createCamera, updateCamera, deleteCamera } from '../../services/cameraService'
 
 const CameraManagement = () => {
   const { user } = useContext(AuthContext)
@@ -23,6 +25,8 @@ const CameraManagement = () => {
   const [selectedCamera, setSelectedCamera] = useState(null)
   const [searchTerm, setSearchTerm] = useState('')
   const [filterStatus, setFilterStatus] = useState('ALL')
+  const [loading, setLoading] = useState(true)
+  const [cameras, setCameras] = useState([])
 
   const [formData, setFormData] = useState({
     cameraName: '',
@@ -37,50 +41,41 @@ const CameraManagement = () => {
     status: 'ACTIVE',
   })
 
-  const [cameras, setCameras] = useState([
-    {
-      id: 1,
-      cameraName: 'Camera-A-105',
-      cameraType: 'IP Camera',
-      cameraUrl: 'rtsp://192.168.1.105:554/stream',
-      deviceIndex: '0',
-      organizationName: 'Camard AI',
-      building: 'Building A',
-      floor: '3',
-      room: '305',
-      department: 'Security',
-      status: 'ACTIVE',
-    },
-    {
-      id: 2,
-      cameraName: 'Camera-B-203',
-      cameraType: 'CCTV',
-      cameraUrl: 'rtsp://192.168.1.203:554/stream',
-      deviceIndex: '1',
-      organizationName: 'Camard AI',
-      building: 'Building B',
-      floor: '2',
-      room: '203',
-      department: 'Operations',
-      status: 'ACTIVE',
-    },
-    {
-      id: 3,
-      cameraName: 'Camera-C-301',
-      cameraType: 'IP Camera',
-      cameraUrl: 'rtsp://192.168.1.301:554/stream',
-      deviceIndex: '2',
-      organizationName: 'Camard AI',
-      building: 'Building C',
-      floor: '3',
-      room: '301',
-      department: 'IT',
-      status: 'INACTIVE',
-    },
-  ])
-
-  const cameraTypes = ['Webcam', 'CCTV', 'IP Camera', 'Mobile Camera']
+  const cameraTypes = [
+    { value: 'WEBCAM', label: 'Webcam' },
+    { value: 'IP_CAMERA', label: 'IP Camera' },
+    { value: 'CCTV', label: 'CCTV' },
+    { value: 'MOBILE_CAMERA', label: 'Mobile Camera' },
+  ]
   const statusOptions = ['ACTIVE', 'INACTIVE', 'MAINTENANCE']
+  
+  // Helper to format camera type for display
+  const formatCameraType = (type) => {
+    const typeObj = cameraTypes.find(t => t.value === type)
+    return typeObj ? typeObj.label : type
+  }
+
+  // Load cameras on component mount
+  useEffect(() => {
+    loadCameras()
+  }, [])
+
+  const loadCameras = async () => {
+    try {
+      setLoading(true)
+      const response = await getAllCameras()
+      if (response.success) {
+        setCameras(response.data || [])
+      }
+    } catch (error) {
+      console.error('Failed to load cameras:', error)
+      toast.error('Failed to load cameras')
+      // Keep empty array on error
+      setCameras([])
+    } finally {
+      setLoading(false)
+    }
+  }
 
   const handleInputChange = (e) => {
     const { name, value } = e.target
@@ -102,16 +97,22 @@ const CameraManagement = () => {
     })
   }
 
-  const handleAddCamera = (e) => {
+  const handleAddCamera = async (e) => {
     e.preventDefault()
-    const newCamera = {
-      id: cameras.length + 1,
-      ...formData,
+    try {
+      const response = await createCamera(formData)
+      if (response.success) {
+        toast.success('Camera added successfully!')
+        setShowAddModal(false)
+        resetForm()
+        loadCameras() // Reload cameras from database
+      } else {
+        toast.error(response.message || 'Failed to add camera')
+      }
+    } catch (error) {
+      console.error('Add camera error:', error)
+      toast.error(error.response?.data?.message || 'Failed to add camera')
     }
-    setCameras([...cameras, newCamera])
-    toast.success('Camera added successfully!')
-    setShowAddModal(false)
-    resetForm()
   }
 
   const handleEditCamera = (camera) => {
@@ -120,21 +121,39 @@ const CameraManagement = () => {
     setShowEditModal(true)
   }
 
-  const handleUpdateCamera = (e) => {
+  const handleUpdateCamera = async (e) => {
     e.preventDefault()
-    setCameras(
-      cameras.map((cam) => (cam.id === selectedCamera.id ? { ...formData, id: cam.id } : cam))
-    )
-    toast.success('Camera updated successfully!')
-    setShowEditModal(false)
-    resetForm()
-    setSelectedCamera(null)
+    try {
+      const response = await updateCamera(selectedCamera.id, formData)
+      if (response.success) {
+        toast.success('Camera updated successfully!')
+        setShowEditModal(false)
+        resetForm()
+        setSelectedCamera(null)
+        loadCameras() // Reload cameras from database
+      } else {
+        toast.error(response.message || 'Failed to update camera')
+      }
+    } catch (error) {
+      console.error('Update camera error:', error)
+      toast.error(error.response?.data?.message || 'Failed to update camera')
+    }
   }
 
-  const handleDeleteCamera = (id) => {
+  const handleDeleteCamera = async (id) => {
     if (window.confirm('Are you sure you want to delete this camera?')) {
-      setCameras(cameras.filter((cam) => cam.id !== id))
-      toast.success('Camera deleted successfully!')
+      try {
+        const response = await deleteCamera(id)
+        if (response.success) {
+          toast.success('Camera deleted successfully!')
+          loadCameras() // Reload cameras from database
+        } else {
+          toast.error(response.message || 'Failed to delete camera')
+        }
+      } catch (error) {
+        console.error('Delete camera error:', error)
+        toast.error(error.response?.data?.message || 'Failed to delete camera')
+      }
     }
   }
 
@@ -147,7 +166,10 @@ const CameraManagement = () => {
     return matchesSearch && matchesFilter
   })
 
+  // Roles that can add/edit cameras
   const isAdmin = user?.role === 'ADMIN'
+  const canManageCameras = ['ADMIN', 'MANAGER', 'OPERATOR'].includes(user?.role)
+  const canDeleteCameras = ['ADMIN'].includes(user?.role)
 
   return (
     <DashboardLayout>
@@ -158,7 +180,7 @@ const CameraManagement = () => {
             <h1 className="text-3xl font-bold text-white mb-2">Camera Management</h1>
             <p className="text-gray-400">Manage and configure surveillance cameras</p>
           </div>
-          {isAdmin && (
+          {canManageCameras && (
             <button
               onClick={() => setShowAddModal(true)}
               className="btn-primary flex items-center gap-2"
@@ -238,7 +260,23 @@ const CameraManagement = () => {
 
         {/* Cameras Table */}
         <div className="glassmorphism p-6 rounded-xl border border-white/10">
-          <div className="overflow-x-auto">
+          {loading ? (
+            <div className="flex flex-col items-center justify-center py-12">
+              <FaSpinner className="text-4xl text-primary animate-spin mb-4" />
+              <p className="text-gray-400">Loading cameras...</p>
+            </div>
+          ) : filteredCameras.length === 0 ? (
+            <div className="text-center py-12">
+              <FaCamera className="text-6xl text-gray-600 mx-auto mb-4" />
+              <p className="text-gray-400 text-lg mb-2">No cameras found</p>
+              <p className="text-gray-500 text-sm">
+                {cameras.length === 0
+                  ? 'Add your first camera to get started'
+                  : 'Try adjusting your search or filter'}
+              </p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
                 <tr className="border-b border-white/10">
@@ -247,7 +285,7 @@ const CameraManagement = () => {
                   <th className="text-left py-4 px-4 text-gray-400 font-semibold text-sm">Location</th>
                   <th className="text-left py-4 px-4 text-gray-400 font-semibold text-sm">Department</th>
                   <th className="text-left py-4 px-4 text-gray-400 font-semibold text-sm">Status</th>
-                  {isAdmin && (
+                  {canManageCameras && (
                     <th className="text-left py-4 px-4 text-gray-400 font-semibold text-sm">Actions</th>
                   )}
                 </tr>
@@ -270,7 +308,7 @@ const CameraManagement = () => {
                       </div>
                     </td>
                     <td className="py-4 px-4">
-                      <span className="text-gray-300">{camera.cameraType}</span>
+                      <span className="text-gray-300">{formatCameraType(camera.cameraType)}</span>
                     </td>
                     <td className="py-4 px-4">
                       <div className="flex items-center gap-2 text-gray-300 text-sm">
@@ -299,21 +337,25 @@ const CameraManagement = () => {
                         {camera.status}
                       </span>
                     </td>
-                    {isAdmin && (
+                    {canManageCameras && (
                       <td className="py-4 px-4">
                         <div className="flex gap-2">
                           <button
                             onClick={() => handleEditCamera(camera)}
                             className="p-2 bg-blue-500/20 text-blue-400 hover:bg-blue-500/30 rounded-lg transition-colors"
+                            title="Edit Camera"
                           >
                             <FaEdit />
                           </button>
-                          <button
-                            onClick={() => handleDeleteCamera(camera.id)}
-                            className="p-2 bg-red-500/20 text-red-400 hover:bg-red-500/30 rounded-lg transition-colors"
-                          >
-                            <FaTrash />
-                          </button>
+                          {canDeleteCameras && (
+                            <button
+                              onClick={() => handleDeleteCamera(camera.id)}
+                              className="p-2 bg-red-500/20 text-red-400 hover:bg-red-500/30 rounded-lg transition-colors"
+                              title="Delete Camera"
+                            >
+                              <FaTrash />
+                            </button>
+                          )}
                         </div>
                       </td>
                     )}
@@ -322,6 +364,7 @@ const CameraManagement = () => {
               </tbody>
             </table>
           </div>
+          )}
         </div>
 
         {/* Add Camera Modal */}
@@ -355,8 +398,8 @@ const CameraManagement = () => {
                     >
                       <option value="">Select Type</option>
                       {cameraTypes.map((type) => (
-                        <option key={type} value={type}>
-                          {type}
+                        <option key={type.value} value={type.value}>
+                          {type.label}
                         </option>
                       ))}
                     </select>
@@ -506,8 +549,8 @@ const CameraManagement = () => {
                     >
                       <option value="">Select Type</option>
                       {cameraTypes.map((type) => (
-                        <option key={type} value={type}>
-                          {type}
+                        <option key={type.value} value={type.value}>
+                          {type.label}
                         </option>
                       ))}
                     </select>
