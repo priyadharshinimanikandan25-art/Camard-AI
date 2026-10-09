@@ -1,0 +1,17 @@
+# Python Virtual Environment
+venv/
+ai/venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# YOLO Model
+yolov8n.pt
+
+# Outputs
+ai/outputs/
+
+# VS Code
+.vscode/
+target/
