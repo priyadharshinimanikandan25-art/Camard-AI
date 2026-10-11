@@ -40,7 +40,7 @@ export const AuthProvider = ({ children }) => {
   const getDashboardPath = (role) => {
     const paths = {
       ADMIN: '/dashboard/admin',
-      'SECURITY OFFICER': '/dashboard/securityofficer',
+      SECURITY: '/dashboard/securityofficer',
       MANAGER: '/dashboard/manager',
       OPERATOR: '/dashboard/operator',
       VIEWER: '/dashboard/viewer',
