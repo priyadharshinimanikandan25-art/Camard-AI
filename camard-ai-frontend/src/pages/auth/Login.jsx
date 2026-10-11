@@ -31,20 +31,41 @@ const Login = () => {
     setLoading(true)
 
     try {
+      console.log('=== LOGIN ATTEMPT ===')
+      console.log('Email:', formData.email)
       const response = await authService.login(formData.email, formData.password)
+      console.log('Raw API Response:', JSON.stringify(response, null, 2))
 
       if (response.success) {
         const { token, ...userData } = response.data
+        
+        console.log('=== USER DATA AFTER LOGIN ===')
+        console.log('userData object:', userData)
+        console.log('userData.role type:', typeof userData.role)
+        console.log('userData.role value:', JSON.stringify(userData.role))
+        console.log('userData.role charCodes:', userData.role ? Array.from(userData.role).map(c => c.charCodeAt(0)) : 'null')
+        
         login(userData, token)
+        
+        console.log('=== DASHBOARD PATH LOOKUP ===')
+        const dashboardPath = getDashboardPath(userData.role)
+        console.log('Role for lookup:', userData.role)
+        console.log('Lookup result:', dashboardPath)
+        
         toast.success('Login successful!')
-        navigate(getDashboardPath(userData.role))
+        
+        setTimeout(() => {
+          console.log('Navigating to:', dashboardPath)
+          navigate(dashboardPath)
+        }, 100)
       } else {
+        console.log('Login failed:', response.message)
         toast.error(response.message || 'Login failed')
+        setLoading(false)
       }
     } catch (error) {
       console.error('Login error:', error)
       toast.error(error.response?.data?.message || 'Invalid credentials')
-    } finally {
       setLoading(false)
     }
   }

@@ -2,6 +2,41 @@ import axios from 'axios'
 
 const API_BASE_URL = '/api/ai'
 
+// Add request/response logging
+axios.interceptors.request.use(
+  config => {
+    console.log('[AXIOS] Sending request:', {
+      method: config.method?.toUpperCase(),
+      url: config.url,
+      dataSize: config.data?.length || 'N/A'
+    })
+    return config
+  },
+  error => {
+    console.error('[AXIOS] Request error:', error)
+    return Promise.reject(error)
+  }
+)
+
+axios.interceptors.response.use(
+  response => {
+    console.log('[AXIOS] Response received:', {
+      status: response.status,
+      url: response.config.url,
+      dataSize: JSON.stringify(response.data).length
+    })
+    return response
+  },
+  error => {
+    console.error('[AXIOS] Response error:', {
+      status: error.response?.status,
+      url: error.config?.url,
+      message: error.message
+    })
+    return Promise.reject(error)
+  }
+)
+
 /**
  * AI Detection Service
  * Communicates with backend Spring Boot API which proxies to Python AI Service (port 5000)
@@ -16,14 +51,16 @@ const API_BASE_URL = '/api/ai'
  */
 export const detectViolence = async (imageBase64, threshold = 0.7, cameraId = null) => {
   try {
+    console.log('detectViolence called with threshold:', threshold, 'cameraId:', cameraId)
     const response = await axios.post(`${API_BASE_URL}/detect/violence`, {
       image: imageBase64,
       threshold,
       cameraId,
     })
+    console.log('Violence detection response:', response.data)
     return response.data
   } catch (error) {
-    console.error('Violence detection error:', error)
+    console.error('Violence detection error:', error.response?.data || error.message)
     throw error
   }
 }
@@ -37,14 +74,16 @@ export const detectViolence = async (imageBase64, threshold = 0.7, cameraId = nu
  */
 export const detectFire = async (imageBase64, threshold = 0.7, cameraId = null) => {
   try {
+    console.log('detectFire called')
     const response = await axios.post(`${API_BASE_URL}/detect/fire`, {
       image: imageBase64,
       threshold,
       cameraId,
     })
+    console.log('Fire detection response:', response.data)
     return response.data
   } catch (error) {
-    console.error('Fire detection error:', error)
+    console.error('Fire detection error:', error.response?.data || error.message)
     throw error
   }
 }
@@ -58,14 +97,16 @@ export const detectFire = async (imageBase64, threshold = 0.7, cameraId = null) 
  */
 export const detectIntrusion = async (imageBase64, threshold = 0.7, cameraId = null) => {
   try {
+    console.log('detectIntrusion called')
     const response = await axios.post(`${API_BASE_URL}/detect/intrusion`, {
       image: imageBase64,
       threshold,
       cameraId,
     })
+    console.log('Intrusion detection response:', response.data)
     return response.data
   } catch (error) {
-    console.error('Intrusion detection error:', error)
+    console.error('Intrusion detection error:', error.response?.data || error.message)
     throw error
   }
 }

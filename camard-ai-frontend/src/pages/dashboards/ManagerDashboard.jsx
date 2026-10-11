@@ -1,4 +1,4 @@
-import { useState, useContext } from 'react'
+import { useState, useContext, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { AuthContext } from '../../context/AuthContext'
 import {
@@ -13,14 +13,30 @@ import {
   FaClock,
   FaArrowUp,
   FaArrowDown,
-  FaTrendingUp,
+  FaChartLine,
   FaCalendarAlt,
 } from 'react-icons/fa'
 import DashboardLayout from '../../components/layout/DashboardLayout'
 import { Line, Doughnut } from 'react-chartjs-2'
+import { Chart as ChartJS } from 'chart.js'
 
 const ManagerDashboard = () => {
   const { user } = useContext(AuthContext)
+
+  // Cleanup charts on unmount
+  useEffect(() => {
+    return () => {
+      // Destroy all chart instances
+      const chartInstances = ChartJS.instances
+      if (chartInstances && Array.isArray(chartInstances)) {
+        chartInstances.forEach(instance => {
+          if (instance && typeof instance.destroy === 'function') {
+            instance.destroy()
+          }
+        })
+      }
+    }
+  }, [])
 
   // Mock data
   const [stats] = useState({

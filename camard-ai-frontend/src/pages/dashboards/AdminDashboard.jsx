@@ -52,6 +52,21 @@ ChartJS.register(
 const AdminDashboard = () => {
   const { user } = useContext(AuthContext)
 
+  // Cleanup charts on unmount
+  useEffect(() => {
+    return () => {
+      // Destroy all chart instances
+      const chartInstances = ChartJS.instances
+      if (chartInstances && Array.isArray(chartInstances)) {
+        chartInstances.forEach(instance => {
+          if (instance && typeof instance.destroy === 'function') {
+            instance.destroy()
+          }
+        })
+      }
+    }
+  }, [])
+
   // Mock dashboard data
   const [stats, setStats] = useState({
     totalUsers: 45,

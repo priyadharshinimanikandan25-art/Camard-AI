@@ -1,0 +1,26 @@
+{
+  "project_type": "Spring Boot 3.5.4 + React 19 with Vite, TypeScript on backend, JavaScript on frontend",
+  "language": "Java (backend), JavaScript JSX (frontend)",
+  "build_system": "Maven (backend), npm + Vite (frontend)",
+  "test_framework": "None configured yet (fallback: manual verification)",
+  "build_command": "Backend: mvn clean compile; Frontend: npm run build (in camard-ai-frontend)",
+  "test_command": "Backend: mvn clean package; Frontend: npm run build (same as build for Vite)",
+  "verification_instructions": "Backend: run mvn clean compile, ensure all DTOs, Service, Controller compile without errors. Frontend: run npm run build in camard-ai-frontend, ensure no build errors. Manual testing: Start backend on :8080, frontend on :5173, login with VIEWER+ role, navigate to /dashboards/analytics, verify data loads and charts render.",
+  "snapshot_or_generated_files": null,
+  "environment_constraints": "H2 in-memory database with Hibernate ddl-auto=create-drop (auto-creates tables); no Flyway migrations needed for dev. Production deployment will require SQL migrations. JWT authentication required for all analytics endpoints except /api/v1/detections/** (public). CORS configured for localhost:3000 and localhost:5173.",
+  "contribution_requirements": "Backend changes must follow existing patterns: ApiResponse wrapper, @Transactional(readOnly=true) for queries, @PreAuthorize role checks, org-scoped queries via organization_id. Frontend changes must use existing axios apiClient, lazy routes, Tailwind CSS for styling, chart.js (not recharts) for visualizations.",
+  "key_patterns": "Backend: Lombok @Data @Builder @NoArgsConstructor @AllArgsConstructor for DTOs; @Query(nativeQuery=true) for complex aggregations; @RequiredArgsConstructor for dependency injection; @Transactional(readOnly=true) for read-only services. Frontend: useState + useEffect hooks; axios with apiClient for API calls; Recharts currently NOT installed, use chart.js + react-chartjs-2 (already present); ProtectedRoute component for role-based access; lazy() + Suspense for code splitting.",
+  "relevant_files": [
+    "Backend DTOs: c:\\Users\\PRIYA DHARSHINI\\Downloads\\camard AI\\ai_rat\\src\\main\\java\\com\\example\\camard\\AI\\dto\\UserDTO.java (DTO pattern)",
+    "Backend Service: c:\\Users\\PRIYA DHARSHINI\\Downloads\\camard AI\\ai_rat\\src\\main\\java\\com\\example\\camard\\AI\\service\\impl\\DetectionServiceImpl.java (service pattern, org-scoped queries)",
+    "Backend Controller: c:\\Users\\PRIYA DHARSHINI\\Downloads\\camard AI\\ai_rat\\src\\main\\java\\com\\example\\camard\\AI\\controller\\DetectionController.java (controller pattern, ApiResponse, @PreAuthorize)",
+    "Backend Repository: c:\\Users\\PRIYA DHARSHINI\\Downloads\\camard AI\\ai_rat\\src\\main\\java\\com\\example\\camard\\AI\\repository\\IncidentRepository.java (query pattern)",
+    "Backend Entities: Incident.java, Camera.java, Organization.java (field names for SQL)",
+    "Backend Config: c:\\Users\\PRIYA DHARSHINI\\Downloads\\camard AI\\ai_rat\\src\\main\\java\\com\\example\\camard\\AI\\config\\SecurityConfig.java (role checks, permitAll patterns)",
+    "Frontend App: c:\\Users\\PRIYA DHARSHINI\\Downloads\\camard AI\\camard-ai-frontend\\src\\App.jsx (routing pattern)",
+    "Frontend Component: c:\\Users\\PRIYA DHARSHINI\\Downloads\\camard AI\\camard-ai-frontend\\src\\pages\\CrowdDetectionDashboard.jsx (component pattern, state management, API calls)",
+    "Frontend Service: c:\\Users\\PRIYA DHARSHINI\\Downloads\\camard AI\\camard-ai-frontend\\src\\services\\incidentService.js (service pattern)",
+    "Frontend Config: c:\\Users\\PRIYA DHARSHINI\\Downloads\\camard AI\\camard-ai-frontend\\package.json (dependencies: chart.js already present, recharts NOT present)"
+  ],
+  "directory_structure": "Backend: ai_rat/ [pom.xml] src/main/java/com/example/camard/AI/ [controller, service/impl, dto, dto/analytics, repository, entity, config]; src/main/resources/ [application.properties]. Frontend: camard-ai-frontend/ [package.json, vite.config.js] src/ [App.jsx, pages/dashboards/, pages/reports/, services/, utils/, components/layout/]"
+}

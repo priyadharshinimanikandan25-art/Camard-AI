@@ -1,0 +1,16 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "findings": [
+    {
+      "severity": "MEDIUM",
+      "label": "Severity color mapping asymmetry",
+      "description": "DetectionServiceImpl maps HIGH → CRITICAL, but CrowdDetectionDashboard checks for both `incident.riskLevel === 'CRITICAL' || incident.severity === 'HIGH'`. The asymmetry could cause HIGH-severity incidents to be filtered out if only checking severity field. Verify that upstream consumers always populate riskLevel from incident.java builder, or normalize the filter logic."
+    },
+    {
+      "severity": "MEDIUM",
+      "label": "AI service POST payload incomplete",
+      "description": "The `/detect/violence` and `/detect/crowd` endpoints construct metadata as JSON, but the POST payload in `post_detection_to_backend()` sends `\"metadata\": metadata` (string) without proper formatting. This may cause JSON parsing issues on the backend if metadata is a stringified JSON object. Test with actual metadata to confirm backend parsing."
+    }
+  ],
+  "reviewDoc": "c:\\Users\\PRIYA DHARSHINI\\Downloads\\camard AI\\ai_rat\\.agents\\tasks\\phase6-review.md"
+}

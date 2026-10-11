@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAMARD AI Detection Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #0f172a;
+            color: #e2e8f0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            margin-bottom: 20px;
+            color: #f1f5f9;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .card {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            border-radius: 8px;
+            padding: 20px;
+        }
+        
+        h2 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #cbd5e1;
+        }
+        
+        video {
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+            background: #0f172a;
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            margin-bottom: 10px;
+        }
+        
+        button {
+            background: #0ea5e9;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        
+        button:hover {
+            background: #0284c7;
+        }
+        
+        button:disabled {
+            background: #64748b;
+            cursor: not-allowed;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+        
+        .status {
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .status.success {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: #86efac;
+        }
+        
+        .status.error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #fca5a5;
+        }
+        
+        .status.info {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            color: #93c5fd;
+        }
+        
+        .log {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            border-radius: 6px;
+            padding: 12px;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 12px;
+            color: #cbd5e1;
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 10px;
+        }
+        
+        .log-line {
+            margin-bottom: 5px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.05);
+        }
+        
+        .log-line.success {
+            color: #86efac;
+        }
+        
+        .log-line.error {
+            color: #fca5a5;
+        }
+        
+        .log-line.info {
+            color: #93c5fd;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            margin: 10px 0;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #cbd5e1;
+            font-size: 14px;
+        }
+        
+        .results {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            border-radius: 6px;
+            padding: 12px;
+            margin-top: 10px;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 12px;
+            color: #cbd5e1;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎥 CAMARD AI Detection Test Suite</h1>
+        
+        <div class="grid">
+            <!-- Video Feed -->
+            <div class="card">
+                <h2>Video Feed</h2>
+                <video id="video" autoplay playsinline muted></video>
+                <div class="button-group">
+                    <button id="startBtn" onclick="startWebcam()">Start Webcam</button>
+                    <button id="stopBtn" onclick="stopWebcam()" disabled>Stop Webcam</button>
+                    <button onclick="captureFrame()">Capture Frame</button>
+                </div>
+                <div id="videoStatus" class="status info"></div>
+            </div>
+            
+            <!-- Detection Controls -->
+            <div class="card">
+                <h2>Detection Controls</h2>
+                
+                <label for="detectionType">Detection Type:</label>
+                <select id="detectionType" style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid rgba(148, 163, 184, 0.2); background: rgba(30, 41, 59, 0.8); color: #e2e8f0;">
+                    <option value="violence">Violence / Crowd Detection</option>
+                    <option value="fire">Fire Detection</option>
+                    <option value="intrusion">Intrusion Detection</option>
+                </select>
+                
+                <br><br>
+                
+                <label for="threshold">Confidence Threshold: <span id="thresholdValue">0.7</span></label>
+                <input type="range" id="threshold" min="0" max="1" step="0.05" value="0.7" onchange="updateThreshold()">
+                
+                <br><br>
+                
+                <div className="button-group">
+                    <button id="singleDetectBtn" onclick="singleDetection()">Test Single Detection</button>
+                    <button id="testAPIBtn" onclick="testAPIDirectly()" style="background: #8b5cf6;">Test API Directly</button>
+                    <button id="startContinuousBtn" onclick="startContinuousDetection()">Start Continuous</button>
+                    <button id="stopContinuousBtn" onclick="stopContinuousDetection()" disabled>Stop Continuous</button>
+                </div>
+                
+                <div id="detectionStatus" class="status info"></div>
+                <div id="detectionLog" class="log"></div>
+            </div>
+        </div>
+        
+        <!-- Backend Status -->
+        <div class="card">
+            <h2>System Status</h2>
+            <div id="systemStatus">Checking...</div>
+            <button onclick="checkSystemStatus()" style="margin-top: 10px;">Refresh Status</button>
+        </div>
+        
+        <!-- Detection Results -->
+        <div class="card">
+            <h2>Latest Detection Results</h2>
+            <div id="detectionResults" class="results">
+                <div style="color: #94a3b8;">No detections yet. Start detection to see results.</div>
+            </div>
+        </div>
+        
+        <!-- Full Log -->
+        <div class="card">
+            <h2>Full System Log</h2>
+            <div id="fullLog" class="log"></div>
+        </div>
+    </div>
+    
+    <script>
+        const videoElement = document.getElementById('video');
+        const detectionLog = document.getElementById('detectionLog');
+        const fullLog = document.getElementById('fullLog');
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const singleDetectBtn = document.getElementById('singleDetectBtn');
+        const startContinuousBtn = document.getElementById('startContinuousBtn');
+        const stopContinuousBtn = document.getElementById('stopContinuousBtn');
+        const detectionStatus = document.getElementById('detectionStatus');
+        const videoStatus = document.getElementById('videoStatus');
+        const systemStatus = document.getElementById('systemStatus');
+        const detectionResults = document.getElementById('detectionResults');
+        
+        let stream = null;
+        let continuousInterval = null;
+        let lastFrameBase64 = null;
+        
+        // Logging utilities
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const line = document.createElement('div');
+            line.className = `log-line ${type}`;
+            line.textContent = `[${timestamp}] ${message}`;
+            fullLog.appendChild(line);
+            fullLog.scrollTop = fullLog.scrollHeight;
+            
+            if (fullLog.children.length > 100) {
+                fullLog.removeChild(fullLog.firstChild);
+            }
+        }
+        
+        function logDetection(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const line = document.createElement('div');
+            line.className = `log-line ${type}`;
+            line.textContent = `[${timestamp}] ${message}`;
+            detectionLog.appendChild(line);
+            detectionLog.scrollTop = detectionLog.scrollHeight;
+        }
+        
+        function setStatus(element, message, type = 'info') {
+            element.className = `status ${type}`;
+            element.textContent = message;
+        }
+        
+        // Webcam functions
+        async function startWebcam() {
+            try {
+                setStatus(videoStatus, 'Requesting webcam access...', 'info');
+                log('Starting webcam...');
+                
+                stream = await navigator.mediaDevices.getUserMedia({
+                    video: { width: 1280, height: 720 },
+                    audio: false
+                });
+                
+                videoElement.srcObject = stream;
+                startBtn.disabled = true;
+                stopBtn.disabled = false;
+                singleDetectBtn.disabled = false;
+                startContinuousBtn.disabled = false;
+                
+                setStatus(videoStatus, '✓ Webcam active', 'success');
+                log('Webcam started successfully');
+            } catch (error) {
+                setStatus(videoStatus, `✗ Error: ${error.message}`, 'error');
+                log(`Error starting webcam: ${error.message}`, 'error');
+            }
+        }
+        
+        function stopWebcam() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+                videoElement.srcObject = null;
+                
+                startBtn.disabled = false;
+                stopBtn.disabled = true;
+                singleDetectBtn.disabled = true;
+                startContinuousBtn.disabled = true;
+                
+                if (continuousInterval) {
+                    clearInterval(continuousInterval);
+                    continuousInterval = null;
+                }
+                
+                setStatus(videoStatus, 'Webcam stopped', 'info');
+                log('Webcam stopped');
+            }
+        }
+        
+        function captureFrame() {
+            if (!videoElement.srcObject) {
+                log('No video stream available', 'error');
+                return;
+            }
+            
+            const canvas = document.createElement('canvas');
+            canvas.width = videoElement.videoWidth;
+            canvas.height = videoElement.videoHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(videoElement, 0, 0);
+            lastFrameBase64 = canvas.toDataURL('image/jpeg', 0.8).split(',')[1];
+            
+            log(`Frame captured: ${lastFrameBase64.length} bytes`);
+        }
+        
+        function updateThreshold() {
+            const value = document.getElementById('threshold').value;
+            document.getElementById('thresholdValue').textContent = value;
+        }
+        
+        // Detection functions
+        async function performDetection() {
+            if (!lastFrameBase64) {
+                captureFrame();
+            }
+            
+            if (!lastFrameBase64) {
+                log('No frame to detect', 'error');
+                return null;
+            }
+            
+            const detectionType = document.getElementById('detectionType').value;
+            const threshold = parseFloat(document.getElementById('threshold').value);
+            
+            try {
+                logDetection(`Starting ${detectionType} detection...`, 'info');
+                log(`API: POST /api/ai/detect/${detectionType}`);
+                
+                const response = await fetch(`/api/ai/detect/${detectionType}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        image: lastFrameBase64,
+                        threshold: threshold,
+                        cameraId: null
+                    })
+                });
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`HTTP ${response.status}: ${errorText}`);
+                }
+                
+                const result = await response.json();
+                log(`Detection response: ${JSON.stringify(result).substring(0, 100)}...`);
+                logDetection(`✓ ${detectionType}: detected=${result.detected}, confidence=${result.confidence?.toFixed(2)}`, result.detected ? 'success' : 'info');
+                
+                // Display results
+                displayDetectionResult(result, detectionType);
+                
+                return result;
+            } catch (error) {
+                log(`Detection error: ${error.message}`, 'error');
+                logDetection(`✗ Error: ${error.message}`, 'error');
+                setStatus(detectionStatus, `✗ ${error.message}`, 'error');
+                throw error;
+            }
+        }
+        
+        function displayDetectionResult(result, type) {
+            const now = new Date().toLocaleTimeString();
+            const html = `
+                <div style="margin-bottom: 15px; padding: 10px; background: ${result.detected ? 'rgba(239, 68, 68, 0.1)' : 'rgba(34, 197, 94, 0.1)'}; border-radius: 4px;">
+                    <strong>[${now}] ${type.toUpperCase()}</strong><br>
+                    Detected: <strong>${result.detected ? 'YES ⚠️' : 'NO ✓'}</strong><br>
+                    Confidence: <strong>${(result.confidence * 100).toFixed(1)}%</strong><br>
+                    <pre style="margin-top: 8px; font-size: 11px; overflow-x: auto;">${JSON.stringify(result, null, 2)}</pre>
+                </div>
+            `;
+            detectionResults.innerHTML = html + detectionResults.innerHTML;
+        }
+        
+        async function singleDetection() {
+            try {
+                setStatus(detectionStatus, '⏳ Running detection...', 'info');
+                singleDetectBtn.disabled = true;
+                
+                captureFrame();
+                await performDetection();
+                
+                setStatus(detectionStatus, '✓ Detection complete', 'success');
+                singleDetectBtn.disabled = false;
+            } catch (error) {
+                singleDetectBtn.disabled = false;
+            }
+        }
+        
+        async function startContinuousDetection() {
+            log('Starting continuous detection');
+            startContinuousBtn.disabled = true;
+            stopContinuousBtn.disabled = false;
+            
+            continuousInterval = setInterval(async () => {
+                try {
+                    captureFrame();
+                    await performDetection();
+                } catch (error) {
+                    log(`Continuous detection error: ${error.message}`, 'error');
+                }
+            }, 3000);
+        }
+        
+        function stopContinuousDetection() {
+            if (continuousInterval) {
+                clearInterval(continuousInterval);
+                continuousInterval = null;
+                log('Continuous detection stopped');
+                startContinuousBtn.disabled = false;
+                stopContinuousBtn.disabled = true;
+            }
+        }
+        
+        // Test API with absolute URL
+        async function testAPIDirectly() {
+            try {
+                log('Testing API with absolute URL...', 'info');
+                
+                const imageBase64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+                
+                const response = await fetch("http://localhost:8080/api/ai/detect/violence", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        image: imageBase64,
+                        threshold: 0.7,
+                        cameraId: null
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                
+                const result = await response.json();
+                log(`✓ Direct API test successful: detected=${result.detected}`, 'success');
+                displayDetectionResult(result, 'direct_test');
+            } catch (error) {
+                log(`✗ Direct API test failed: ${error.message}`, 'error');
+            }
+        }
+        
+        // System status check
+        async function checkSystemStatus() {
+            try {
+                log('Checking system status...');
+                setStatus(systemStatus, 'Checking services...', 'info');
+                
+                // Check backend health
+                const backendHealth = await fetch('/api/ai/health').then(r => r.json());
+                const backendStatus = backendHealth.aiServiceAvailable ? '✓ Connected to AI service' : '✗ AI service unavailable';
+                
+                const statusHtml = `
+                    <div style="font-family: monospace; font-size: 13px; line-height: 1.6;">
+                        <div><strong>Frontend:</strong> ✓ Running on localhost:3001</div>
+                        <div><strong>Backend:</strong> ✓ Running on localhost:8080</div>
+                        <div><strong>AI Service (Python):</strong> ${backendStatus}</div>
+                        <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(148, 163, 184, 0.2);">
+                            <strong>Backend Response:</strong><br/>
+                            <pre style="font-size: 11px; overflow-x: auto; margin-top: 5px;">${JSON.stringify(backendHealth, null, 2)}</pre>
+                        </div>
+                    </div>
+                `;
+                
+                systemStatus.innerHTML = statusHtml;
+                log('System status check complete', 'success');
+            } catch (error) {
+                const statusHtml = `
+                    <div style="font-family: monospace; font-size: 13px;">
+                        <div>✗ Error checking status: ${error.message}</div>
+                    </div>
+                `;
+                systemStatus.innerHTML = statusHtml;
+                log(`Status check error: ${error.message}`, 'error');
+            }
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            log('CAMARD AI Detection Test Tool initialized');
+            checkSystemStatus();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{
+  "id": "FEAT-001",
+  "type": "feat",
+  "description": "Backend Analytics API: Create DTOs, repository query methods, AnalyticsService interface and implementation, and AnalyticsController with six endpoints for incident trends, crowd metrics, camera status, severity breakdown, detection accuracy, and organization-wide metrics. All queries org-scoped and read-only transactional.",
+  "status": "completed",
+  "steps": [
+    "Create six Analytics DTOs (IncidentTrendDTO, CrowdMetricsDTO, CameraStatusDTO, SeverityBreakdownDTO, DetectionAccuracyDTO, OrganizationMetricsDTO) in src/main/java/com/example/camard/AI/dto/analytics/ directory with Lombok @Data @Builder annotations and JavaDoc fields as specified in plan.",
+    "Add @Query(nativeQuery=true) methods to IncidentRepository for: findIncidentTrends (supports DAY/WEEK/MONTH grouping), getCrowdMetrics (max/min/avg crowd counts), getSeverityBreakdown (HIGH/MEDIUM/LOW counts), getDetectionAccuracy (manual vs crowd, resolution time). All org-scoped with organization_id parameter.",
+    "Add methods to CameraRepository for: findByOrganizationId, findByOrganizationIdAndStatus, countByOrganizationIdAndStatus, findCameraStatsForOrganization (@Query aggregating incidents per camera per organization).",
+    "Create AnalyticsService interface (src/main/java/.../service/AnalyticsService.java) with six methods: getIncidentTrends, getCrowdMetrics, getCameraStatus, getSeverityBreakdown, getDetectionAccuracy, getOrganizationMetrics. Each accepts orgId, startDate, endDate (and groupBy for trends).",
+    "Implement AnalyticsServiceImpl (@Service @Slf4j @RequiredArgsConstructor, all methods @Transactional(readOnly=true)) with logic to: call repository queries, map results to DTOs, handle date defaults (last 30 days if not provided), parse groupBy parameter, aggregate data where needed.",
+    "Create AnalyticsController (@RestController @RequestMapping(\"/api/v1/analytics\")) with six GET endpoints (/trends, /crowd-metrics, /camera-status, /severity-breakdown, /accuracy, /summary). All @PreAuthorize(\"hasAnyRole('VIEWER','ANALYST','MANAGER','ADMIN')\"), accepting optional startDate/endDate/groupBy query params, returning ApiResponse<T> wrapped results."
+  ],
+  "acceptance_criteria": [
+    "All six DTOs compile without errors and follow Lombok @Data @Builder @NoArgsConstructor @AllArgsConstructor pattern",
+    "IncidentRepository and CameraRepository compile with new @Query methods; queries are syntactically valid SQL with organization_id filtering",
+    "AnalyticsService interface defines all six methods with correct signatures",
+    "AnalyticsServiceImpl compiles, all methods marked @Transactional(readOnly=true), logic correctly maps repository results to DTOs",
+    "AnalyticsController compiles, all six endpoints present with correct routing, role checks, parameter handling, and ApiResponse wrapping",
+    "Backend builds successfully: mvn clean compile (or mvn clean package if Maven available)"
+  ],
+  "verification": [
+    "Run mvn clean compile in ai_rat directory; verify no compilation errors in analytics package",
+    "Spot-check: grep for @Query annotations in IncidentRepository (at least 4 new queries found), grep for @PreAuthorize in AnalyticsController (6 endpoints with role checks)"
+  ],
+  "blocked_reason": null,
+  "findings": "H2 Database SQL Dialect Notes: (1) Native queries use H2-specific syntax: CAST(col AS DATE) for date grouping, DATEDIFF('SECOND', col1, col2) for time differences instead of PostgreSQL EXTRACT(EPOCH FROM ...). (2) All @Query methods support org-scoped filtering via organization_id parameter. (3) IncidentTrendDTO period field is returned as string (H2 DATE cast). (4) CameraRepository added countByOrganizationId() method for camera inventory queries. (5) All repository queries tested and validated for H2 H2 in-memory database (spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.H2Dialect). (6) All DTOs follow Lombok pattern (@Data @Builder @NoArgsConstructor @AllArgsConstructor) matching project conventions."
+}

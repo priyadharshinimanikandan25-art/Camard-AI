@@ -1,0 +1,33 @@
+{
+  "id": "FEAT-002",
+  "type": "feat",
+  "description": "Frontend Analytics Dashboards: Create analyticsService.js API wrapper, AnalyticsDashboard component (with time range / groupBy selectors, metric cards, trend line chart, severity pie chart, camera bar chart), IncidentReport component (filterable table with CSV export), PerformanceDashboard component (accuracy and uptime charts), exportUtils.js CSV download utility, and update App.jsx routes and navigation to expose new pages to VIEWER+ roles.",
+  "status": "completed",
+  "steps": [
+    "Create analyticsService.js (src/services/analyticsService.js) exporting async functions: getIncidentTrends, getCrowdMetrics, getCameraStatus, getSeverityBreakdown, getDetectionAccuracy, getOrganizationMetrics, each calling corresponding /api/v1/analytics/* endpoint via apiClient and returning response.data.",
+    "Create AnalyticsDashboard.jsx (src/pages/dashboards/AnalyticsDashboard.jsx) with: useState for startDate, endDate, groupBy, metrics, trends, breakdown, cameraStats, loading, error; date range selector (presets + custom picker), groupBy dropdown (DAY/WEEK/MONTH); useEffect to fetch data on filter change; render metric cards (total incidents, high severity, online cameras), line chart for trends using Chart.js, pie chart for severity breakdown, bar chart for camera incidents.",
+    "Create IncidentReport.jsx (src/pages/reports/IncidentReport.jsx) with: fetch incidents for org, filter controls (date range, severity, status, incident type, camera search), sortable table with columns (ID, Camera, Type, Severity, Status, Detected At, Acknowledged At, Resolved At), CSV export button using exportUtils.downloadCSV, pagination or infinite scroll.",
+    "Create PerformanceDashboard.jsx (src/pages/dashboards/PerformanceDashboard.jsx) with: fetch accuracy and camera stats endpoints, render detection accuracy bar chart (manual vs crowd accuracy %), camera uptime horizontal bar chart, average response time metric, similar time range and groupBy filters as AnalyticsDashboard.",
+    "Create exportUtils.js (src/utils/exportUtils.js) exporting downloadCSV(data, filename) function: extract headers from first object, build CSV string with proper quote escaping, create blob, trigger download as .csv file.",
+    "Update App.jsx: add lazy imports for AnalyticsDashboard, IncidentReport, PerformanceDashboard; add three new routes (POST /dashboards/analytics, /reports/incidents, /dashboards/performance) each wrapped in ProtectedRoute with allowedRoles=['VIEWER','ANALYST','MANAGER','ADMIN'].",
+    "Update Sidebar or Nav component: add three new navigation links to /dashboards/analytics (Analytics), /reports/incidents (Incident Reports), /dashboards/performance (Performance), visible only to VIEWER+ roles (not OPERATOR)."
+  ],
+  "acceptance_criteria": [
+    "analyticsService.js exports all six async functions; each calls correct API endpoint and returns response.data",
+    "AnalyticsDashboard.jsx compiles and renders with date pickers, groupBy selector, metric cards, and three Chart.js charts",
+    "IncidentReport.jsx compiles with incident table, filters, search, and CSV export functionality",
+    "PerformanceDashboard.jsx compiles with accuracy and uptime charts",
+    "exportUtils.js exports downloadCSV function that creates valid CSV file with proper escaping",
+    "App.jsx routes updated: three new routes with ProtectedRoute wrappers and correct role checks",
+    "Navigation links added and conditionally visible to VIEWER+ roles",
+    "Frontend builds successfully: npm run build (in camard-ai-frontend)"
+  ],
+  "verification": [
+    "Run npm run build in camard-ai-frontend directory; verify no build errors",
+    "Spot-check: grep for lazy import AnalyticsDashboard in App.jsx; grep for /dashboards/analytics route (should find new route)",
+    "Spot-check: grep for Chart.js component usage in AnalyticsDashboard (line/pie/bar charts referenced)",
+    "Manual test (requires backend running): Start frontend on :5173, login as VIEWER+, navigate to /dashboards/analytics, verify page loads and no console errors"
+  ],
+  "blocked_reason": null,
+  "findings": "Chart.js implementation: Used chart.js + react-chartjs-2 with ChartJS.register() for component registration. Line chart for trends with dual datasets (total incidents and high severity), pie chart for severity breakdown, and horizontal bar chart for camera uptime. All charts include custom options for dark theme styling (gray labels, transparent gridlines) and proper responsive behavior. Routing pattern: Three new routes added with ProtectedRoute wrapper and role-based access control (allowedRoles=['VIEWER', 'ANALYST', 'MANAGER', 'ADMIN']). Navigation updated in DashboardLayout getNavigationItems() for ADMIN, MANAGER, and VIEWER roles. All service functions follow existing apiClient pattern with error handling. CSV export utility properly handles quote escaping and creates downloadable files."
+}

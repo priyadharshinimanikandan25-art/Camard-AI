@@ -1,171 +1,237 @@
-import { useState, useContext } from 'react'
+import { useState, useEffect, useContext } from 'react'
 import { Link } from 'react-router-dom'
 import { AuthContext } from '../../context/AuthContext'
 import {
+  FaUsers,
   FaCamera,
-  FaBell,
-  FaFileAlt,
+  FaCheckCircle,
+  FaTimesCircle,
   FaExclamationTriangle,
-  FaEye,
-  FaLock,
-  FaClock,
+  FaShieldAlt,
+  FaBell,
+  FaHeartbeat,
+  FaPlus,
   FaMapMarkerAlt,
-  FaCalendarAlt,
-  FaDownload,
+  FaUserPlus,
+  FaFileAlt,
+  FaArrowUp,
+  FaArrowDown,
+  FaClock,
+  FaEye,
 } from 'react-icons/fa'
 import DashboardLayout from '../../components/layout/DashboardLayout'
+import { Line, Pie, Bar } from 'react-chartjs-2'
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  ArcElement,
+  BarElement,
+  Title,
+  Tooltip,
+  Legend,
+  Filler,
+} from 'chart.js'
+
+// Register ChartJS components
+ChartJS.register(
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  ArcElement,
+  BarElement,
+  Title,
+  Tooltip,
+  Legend,
+  Filler
+)
 
 const ViewerDashboard = () => {
   const { user } = useContext(AuthContext)
 
-  const [stats] = useState({
+  // Cleanup charts on unmount
+  useEffect(() => {
+    return () => {
+      // Destroy all chart instances
+      const chartInstances = ChartJS.instances
+      if (chartInstances && Array.isArray(chartInstances)) {
+        chartInstances.forEach(instance => {
+          if (instance && typeof instance.destroy === 'function') {
+            instance.destroy()
+          }
+        })
+      }
+    }
+  }, [])
+
+  // Mock dashboard data
+  const [stats, setStats] = useState({
+    totalUsers: 45,
     totalCameras: 128,
-    todayAlerts: 15,
-    notifications: 8,
-    reports: 24,
+    onlineCameras: 115,
+    offlineCameras: 13,
+    todayIncidents: 23,
+    highRiskAlerts: 5,
+    pendingNotifications: 12,
+    systemHealth: 98,
   })
 
-  const [recentAlerts] = useState([
+  const [recentActivities, setRecentActivities] = useState([
     {
       id: 1,
-      camera: 'Camera-A-105',
-      location: 'Building A - Floor 3',
-      type: 'Motion Detected',
-      time: '10 mins ago',
-      severity: 'LOW',
+      type: 'camera',
+      title: 'New Camera Registered',
+      description: 'Camera-A-105 added to Building A, Floor 3',
+      time: '5 mins ago',
+      user: 'Admin User',
     },
     {
       id: 2,
-      camera: 'Camera-B-203',
-      location: 'Building B - Floor 2',
-      type: 'Suspicious Activity',
+      type: 'incident',
+      title: 'High Risk Incident Detected',
+      description: 'Suspicious activity in Parking Area B',
+      time: '12 mins ago',
+      user: 'Security Officer',
+    },
+    {
+      id: 3,
+      type: 'user',
+      title: 'New User Registered',
+      description: 'John Doe added as Security Officer',
       time: '25 mins ago',
-      severity: 'MEDIUM',
-    },
-    {
-      id: 3,
-      camera: 'Camera-C-301',
-      location: 'Building C - Floor 3',
-      type: 'Unauthorized Access',
-      time: '1 hour ago',
-      severity: 'HIGH',
-    },
-  ])
-
-  const [availableCameras] = useState([
-    {
-      id: 1,
-      name: 'Camera-A-105',
-      location: 'Building A - Floor 3 - Room 305',
-      building: 'Building A',
-      status: 'ONLINE',
-    },
-    {
-      id: 2,
-      name: 'Camera-B-203',
-      location: 'Building B - Floor 2 - Corridor',
-      building: 'Building B',
-      status: 'ONLINE',
-    },
-    {
-      id: 3,
-      name: 'Camera-C-301',
-      location: 'Building C - Floor 3 - Server Room',
-      building: 'Building C',
-      status: 'ONLINE',
+      user: 'Admin User',
     },
     {
       id: 4,
-      name: 'Camera-D-102',
-      location: 'Building D - Floor 1 - Reception',
-      building: 'Building D',
-      status: 'ONLINE',
+      type: 'camera',
+      title: 'Camera Status Changed',
+      description: 'Camera-B-203 went offline',
+      time: '45 mins ago',
+      user: 'System',
     },
     {
       id: 5,
-      name: 'Camera-E-205',
-      location: 'Building E - Floor 2 - Cafeteria',
-      building: 'Building E',
-      status: 'OFFLINE',
-    },
-    {
-      id: 6,
-      name: 'Camera-F-401',
-      location: 'Building F - Floor 4 - Conference Room',
-      building: 'Building F',
-      status: 'ONLINE',
+      type: 'incident',
+      title: 'Incident Report Generated',
+      description: 'Daily incident report for 2026-08-04',
+      time: '1 hour ago',
+      user: 'Manager',
     },
   ])
 
-  const [availableReports] = useState([
-    {
-      id: 1,
-      name: 'Daily Security Report',
-      type: 'Daily',
-      date: '2026-08-04',
-      description: 'Comprehensive daily security overview',
-    },
-    {
-      id: 2,
-      name: 'Weekly Incident Summary',
-      type: 'Weekly',
-      date: '2026-08-03',
-      description: 'Weekly analysis of all incidents',
-    },
-    {
-      id: 3,
-      name: 'Monthly Analytics Report',
-      type: 'Monthly',
-      date: '2026-07-31',
-      description: 'Monthly performance and analytics',
-    },
-  ])
-
-  const [notifications] = useState([
-    {
-      id: 1,
-      title: 'System Maintenance Scheduled',
-      message: 'Maintenance window: Tomorrow 2:00 AM - 4:00 AM',
-      time: '2 hours ago',
-      type: 'INFO',
-    },
-    {
-      id: 2,
-      title: 'New Report Available',
-      message: 'Daily security report for 2026-08-03 is now available',
-      time: '5 hours ago',
-      type: 'INFO',
-    },
-    {
-      id: 3,
-      title: 'Camera Status Update',
-      message: 'Camera-E-205 is currently offline',
-      time: '1 day ago',
-      type: 'WARNING',
-    },
-  ])
-
-  const getSeverityColor = (severity) => {
-    switch (severity) {
-      case 'HIGH':
-        return 'text-red-400 bg-red-500/20 border-red-500/50'
-      case 'MEDIUM':
-        return 'text-yellow-400 bg-yellow-500/20 border-yellow-500/50'
-      case 'LOW':
-        return 'text-blue-400 bg-blue-500/20 border-blue-500/50'
-      default:
-        return 'text-gray-400 bg-gray-500/20 border-gray-500/50'
-    }
+  // Chart Data - Incident Trend (Last 7 days)
+  const incidentTrendData = {
+    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+    datasets: [
+      {
+        label: 'Incidents',
+        data: [12, 19, 15, 25, 22, 18, 23],
+        borderColor: 'rgb(59, 130, 246)',
+        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+        fill: true,
+        tension: 0.4,
+      },
+      {
+        label: 'High Risk',
+        data: [3, 5, 4, 7, 6, 4, 5],
+        borderColor: 'rgb(239, 68, 68)',
+        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+        fill: true,
+        tension: 0.4,
+      },
+    ],
   }
 
-  const getNotificationType = (type) => {
+  // Camera Status Pie Chart
+  const cameraStatusData = {
+    labels: ['Online', 'Offline', 'Maintenance'],
+    datasets: [
+      {
+        data: [115, 13, 0],
+        backgroundColor: [
+          'rgba(34, 197, 94, 0.8)',
+          'rgba(239, 68, 68, 0.8)',
+          'rgba(251, 191, 36, 0.8)',
+        ],
+        borderColor: ['rgb(34, 197, 94)', 'rgb(239, 68, 68)', 'rgb(251, 191, 36)'],
+        borderWidth: 2,
+      },
+    ],
+  }
+
+  // Risk Distribution Bar Chart
+  const riskDistributionData = {
+    labels: ['Low Risk', 'Medium Risk', 'High Risk', 'Critical'],
+    datasets: [
+      {
+        label: 'Incidents',
+        data: [45, 28, 15, 5],
+        backgroundColor: [
+          'rgba(59, 130, 246, 0.8)',
+          'rgba(251, 191, 36, 0.8)',
+          'rgba(249, 115, 22, 0.8)',
+          'rgba(239, 68, 68, 0.8)',
+        ],
+        borderColor: [
+          'rgb(59, 130, 246)',
+          'rgb(251, 191, 36)',
+          'rgb(249, 115, 22)',
+          'rgb(239, 68, 68)',
+        ],
+        borderWidth: 2,
+      },
+    ],
+  }
+
+  const chartOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        labels: {
+          color: 'rgb(156, 163, 175)',
+        },
+      },
+    },
+    scales: {
+      x: {
+        ticks: { color: 'rgb(156, 163, 175)' },
+        grid: { color: 'rgba(255, 255, 255, 0.1)' },
+      },
+      y: {
+        ticks: { color: 'rgb(156, 163, 175)' },
+        grid: { color: 'rgba(255, 255, 255, 0.1)' },
+      },
+    },
+  }
+
+  const pieChartOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        position: 'bottom',
+        labels: {
+          color: 'rgb(156, 163, 175)',
+          padding: 15,
+        },
+      },
+    },
+  }
+
+  const getActivityIcon = (type) => {
     switch (type) {
-      case 'WARNING':
-        return 'text-yellow-400'
-      case 'INFO':
-        return 'text-blue-400'
+      case 'camera':
+        return <FaCamera className="text-blue-400" />
+      case 'incident':
+        return <FaExclamationTriangle className="text-red-400" />
+      case 'user':
+        return <FaUsers className="text-green-400" />
       default:
-        return 'text-gray-400'
+        return <FaBell className="text-gray-400" />
     }
   }
 
@@ -175,46 +241,104 @@ const ViewerDashboard = () => {
         {/* Welcome Section */}
         <div className="glassmorphism p-6 rounded-xl border border-white/10">
           <h1 className="text-3xl font-bold text-white mb-2">
-            Viewer Dashboard 👁️
+            Welcome back, {user?.fullName}! 👋
           </h1>
           <p className="text-gray-400">
-            Access camera feeds, view reports, and monitor security notifications (Read-only access).
+            Here's what's happening with your surveillance system today.
           </p>
         </div>
 
-        {/* Stats Cards */}
+        {/* Dashboard Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {/* Total Cameras */}
+          {/* Total Users */}
           <div className="glassmorphism p-6 rounded-xl border border-white/10 hover:border-blue-500/50 transition-all duration-300 group">
             <div className="flex items-start justify-between mb-4">
               <div className="p-3 bg-blue-500/20 rounded-lg group-hover:scale-110 transition-transform">
-                <FaCamera className="text-2xl text-blue-400" />
+                <FaUsers className="text-2xl text-blue-400" />
               </div>
-              <Link
-                to="/cameras"
-                className="text-xs text-blue-400 hover:text-cyan-400 transition-colors"
-              >
-                View All
-              </Link>
+              <div className="flex items-center gap-1 text-green-400 text-sm">
+                <FaArrowUp className="text-xs" />
+                <span>12%</span>
+              </div>
+            </div>
+            <h3 className="text-gray-400 text-sm mb-1">Total Users</h3>
+            <p className="text-3xl font-bold text-white">{stats.totalUsers}</p>
+          </div>
+
+          {/* Total Cameras */}
+          <div className="glassmorphism p-6 rounded-xl border border-white/10 hover:border-cyan-500/50 transition-all duration-300 group">
+            <div className="flex items-start justify-between mb-4">
+              <div className="p-3 bg-cyan-500/20 rounded-lg group-hover:scale-110 transition-transform">
+                <FaCamera className="text-2xl text-cyan-400" />
+              </div>
+              <div className="flex items-center gap-1 text-green-400 text-sm">
+                <FaArrowUp className="text-xs" />
+                <span>8%</span>
+              </div>
             </div>
             <h3 className="text-gray-400 text-sm mb-1">Total Cameras</h3>
             <p className="text-3xl font-bold text-white">{stats.totalCameras}</p>
-            <p className="text-xs text-gray-500 mt-2">Available to view</p>
           </div>
 
-          {/* Today's Alerts */}
+          {/* Online Cameras */}
+          <div className="glassmorphism p-6 rounded-xl border border-white/10 hover:border-green-500/50 transition-all duration-300 group">
+            <div className="flex items-start justify-between mb-4">
+              <div className="p-3 bg-green-500/20 rounded-lg group-hover:scale-110 transition-transform">
+                <FaCheckCircle className="text-2xl text-green-400" />
+              </div>
+              <span className="text-xs text-gray-400">
+                {Math.round((stats.onlineCameras / stats.totalCameras) * 100)}% Online
+              </span>
+            </div>
+            <h3 className="text-gray-400 text-sm mb-1">Online Cameras</h3>
+            <p className="text-3xl font-bold text-white">{stats.onlineCameras}</p>
+          </div>
+
+          {/* Offline Cameras */}
+          <div className="glassmorphism p-6 rounded-xl border border-white/10 hover:border-red-500/50 transition-all duration-300 group">
+            <div className="flex items-start justify-between mb-4">
+              <div className="p-3 bg-red-500/20 rounded-lg group-hover:scale-110 transition-transform">
+                <FaTimesCircle className="text-2xl text-red-400" />
+              </div>
+              <div className="flex items-center gap-1 text-red-400 text-sm">
+                <FaArrowDown className="text-xs" />
+                <span>3%</span>
+              </div>
+            </div>
+            <h3 className="text-gray-400 text-sm mb-1">Offline Cameras</h3>
+            <p className="text-3xl font-bold text-white">{stats.offlineCameras}</p>
+          </div>
+
+          {/* Today's Incidents */}
           <div className="glassmorphism p-6 rounded-xl border border-white/10 hover:border-orange-500/50 transition-all duration-300 group">
             <div className="flex items-start justify-between mb-4">
               <div className="p-3 bg-orange-500/20 rounded-lg group-hover:scale-110 transition-transform">
                 <FaExclamationTriangle className="text-2xl text-orange-400" />
               </div>
+              <div className="flex items-center gap-1 text-orange-400 text-sm">
+                <FaArrowUp className="text-xs" />
+                <span>5%</span>
+              </div>
             </div>
-            <h3 className="text-gray-400 text-sm mb-1">Today's Alerts</h3>
-            <p className="text-3xl font-bold text-white">{stats.todayAlerts}</p>
-            <p className="text-xs text-gray-500 mt-2">Security alerts</p>
+            <h3 className="text-gray-400 text-sm mb-1">Today's Incidents</h3>
+            <p className="text-3xl font-bold text-white">{stats.todayIncidents}</p>
           </div>
 
-          {/* Notifications */}
+          {/* High Risk Alerts */}
+          <div className="glassmorphism p-6 rounded-xl border border-white/10 hover:border-red-500/50 transition-all duration-300 group">
+            <div className="flex items-start justify-between mb-4">
+              <div className="p-3 bg-red-500/20 rounded-lg group-hover:scale-110 transition-transform">
+                <FaShieldAlt className="text-2xl text-red-400" />
+              </div>
+              <span className="px-2 py-1 bg-red-500/20 text-red-400 text-xs rounded-full">
+                URGENT
+              </span>
+            </div>
+            <h3 className="text-gray-400 text-sm mb-1">High Risk Alerts</h3>
+            <p className="text-3xl font-bold text-white">{stats.highRiskAlerts}</p>
+          </div>
+
+          {/* Pending Notifications */}
           <div className="glassmorphism p-6 rounded-xl border border-white/10 hover:border-yellow-500/50 transition-all duration-300 group">
             <div className="flex items-start justify-between mb-4">
               <div className="p-3 bg-yellow-500/20 rounded-lg group-hover:scale-110 transition-transform">
@@ -222,226 +346,164 @@ const ViewerDashboard = () => {
               </div>
               <div className="w-2 h-2 bg-yellow-400 rounded-full animate-pulse"></div>
             </div>
-            <h3 className="text-gray-400 text-sm mb-1">Notifications</h3>
-            <p className="text-3xl font-bold text-white">{stats.notifications}</p>
-            <p className="text-xs text-gray-500 mt-2">Unread messages</p>
+            <h3 className="text-gray-400 text-sm mb-1">Pending Notifications</h3>
+            <p className="text-3xl font-bold text-white">{stats.pendingNotifications}</p>
           </div>
 
-          {/* Reports */}
-          <div className="glassmorphism p-6 rounded-xl border border-white/10 hover:border-purple-500/50 transition-all duration-300 group">
+          {/* System Health */}
+          <div className="glassmorphism p-6 rounded-xl border border-white/10 hover:border-green-500/50 transition-all duration-300 group">
             <div className="flex items-start justify-between mb-4">
-              <div className="p-3 bg-purple-500/20 rounded-lg group-hover:scale-110 transition-transform">
-                <FaFileAlt className="text-2xl text-purple-400" />
+              <div className="p-3 bg-green-500/20 rounded-lg group-hover:scale-110 transition-transform">
+                <FaHeartbeat className="text-2xl text-green-400" />
               </div>
-              <Link
-                to="/reports"
-                className="text-xs text-purple-400 hover:text-purple-300 transition-colors"
-              >
-                View
-              </Link>
+              <span className="text-xs text-green-400">Excellent</span>
             </div>
-            <h3 className="text-gray-400 text-sm mb-1">Reports</h3>
-            <p className="text-3xl font-bold text-white">{stats.reports}</p>
-            <p className="text-xs text-gray-500 mt-2">Available reports</p>
+            <h3 className="text-gray-400 text-sm mb-1">System Health</h3>
+            <p className="text-3xl font-bold text-white">{stats.systemHealth}%</p>
           </div>
         </div>
 
-        {/* Access Notice */}
-        <div className="glassmorphism p-6 rounded-xl border border-yellow-500/30 bg-yellow-500/5">
-          <div className="flex items-start gap-4">
-            <div className="p-3 bg-yellow-500/20 rounded-lg">
-              <FaLock className="text-xl text-yellow-400" />
-            </div>
-            <div>
-              <h3 className="text-white font-semibold mb-2">Read-Only Access</h3>
-              <p className="text-gray-400 text-sm">
-                You have viewer permissions. You can view cameras, reports, and notifications but cannot make any changes
-                or modifications to the system. Contact your administrator if you need additional permissions.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Recent Alerts */}
+        {/* Quick Actions */}
         <div className="glassmorphism p-6 rounded-xl border border-white/10">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-xl font-bold text-white">Recent Alerts</h2>
-            <Link to="/notifications" className="text-primary hover:text-cyan-400 text-sm transition-colors">
+          <h2 className="text-xl font-bold text-white mb-4">Quick Actions</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <Link
+              to="/cameras"
+              className="flex items-center gap-3 p-4 bg-gradient-to-r from-blue-500/20 to-cyan-500/20 hover:from-blue-500/30 hover:to-cyan-500/30 rounded-lg border border-blue-500/30 transition-all duration-300 group"
+            >
+              <div className="p-3 bg-blue-500/20 rounded-lg group-hover:scale-110 transition-transform">
+                <FaCamera className="text-blue-400" />
+              </div>
+              <div>
+                <h3 className="text-white font-semibold">View Cameras</h3>
+                <p className="text-xs text-gray-400">All cameras</p>
+              </div>
+            </Link>
+
+            <Link
+              to="/dashboards/analytics"
+              className="flex items-center gap-3 p-4 bg-gradient-to-r from-cyan-500/20 to-teal-500/20 hover:from-cyan-500/30 hover:to-teal-500/30 rounded-lg border border-cyan-500/30 transition-all duration-300 group"
+            >
+              <div className="p-3 bg-cyan-500/20 rounded-lg group-hover:scale-110 transition-transform">
+                <FaExclamationTriangle className="text-cyan-400" />
+              </div>
+              <div>
+                <h3 className="text-white font-semibold">Analytics</h3>
+                <p className="text-xs text-gray-400">View reports</p>
+              </div>
+            </Link>
+
+            <Link
+              to="/reports/incidents"
+              className="flex items-center gap-3 p-4 bg-gradient-to-r from-green-500/20 to-emerald-500/20 hover:from-green-500/30 hover:to-emerald-500/30 rounded-lg border border-green-500/30 transition-all duration-300 group"
+            >
+              <div className="p-3 bg-green-500/20 rounded-lg group-hover:scale-110 transition-transform">
+                <FaFileAlt className="text-green-400" />
+              </div>
+              <div>
+                <h3 className="text-white font-semibold">Reports</h3>
+                <p className="text-xs text-gray-400">Incident reports</p>
+              </div>
+            </Link>
+
+            <Link
+              to="/notifications"
+              className="flex items-center gap-3 p-4 bg-gradient-to-r from-purple-500/20 to-pink-500/20 hover:from-purple-500/30 hover:to-pink-500/30 rounded-lg border border-purple-500/30 transition-all duration-300 group"
+            >
+              <div className="p-3 bg-purple-500/20 rounded-lg group-hover:scale-110 transition-transform">
+                <FaBell className="text-purple-400" />
+              </div>
+              <div>
+                <h3 className="text-white font-semibold">Notifications</h3>
+                <p className="text-xs text-gray-400">Alerts</p>
+              </div>
+            </Link>
+          </div>
+        </div>
+
+        {/* Charts Section */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Incident Trend Chart */}
+          <div className="glassmorphism p-6 rounded-xl border border-white/10">
+            <h2 className="text-xl font-bold text-white mb-4">Incident Trend (Last 7 Days)</h2>
+            <div className="h-64">
+              <Line data={incidentTrendData} options={chartOptions} />
+            </div>
+          </div>
+
+          {/* Camera Status Pie Chart */}
+          <div className="glassmorphism p-6 rounded-xl border border-white/10">
+            <h2 className="text-xl font-bold text-white mb-4">Camera Status Distribution</h2>
+            <div className="h-64">
+              <Pie data={cameraStatusData} options={pieChartOptions} />
+            </div>
+          </div>
+
+          {/* Risk Distribution Bar Chart */}
+          <div className="glassmorphism p-6 rounded-xl border border-white/10 lg:col-span-2">
+            <h2 className="text-xl font-bold text-white mb-4">Risk Distribution</h2>
+            <div className="h-64">
+              <Bar data={riskDistributionData} options={chartOptions} />
+            </div>
+          </div>
+        </div>
+
+        {/* Recent Activity Table */}
+        <div className="glassmorphism p-6 rounded-xl border border-white/10">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-xl font-bold text-white">Recent Activity</h2>
+            <Link to="/activity" className="text-primary hover:text-cyan-400 text-sm transition-colors">
               View All
             </Link>
           </div>
 
-          <div className="space-y-3">
-            {recentAlerts.map((alert) => (
-              <div
-                key={alert.id}
-                className="flex items-start justify-between p-4 bg-white/5 rounded-lg hover:bg-white/10 transition-colors"
-              >
-                <div className="flex items-start gap-3 flex-1">
-                  <div className="p-2 bg-orange-500/20 rounded-lg">
-                    <FaExclamationTriangle className="text-orange-400" />
-                  </div>
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1">
-                      <h3 className="text-white font-semibold">{alert.camera}</h3>
-                      <span className={`px-2 py-0.5 rounded-full text-xs font-semibold border ${getSeverityColor(alert.severity)}`}>
-                        {alert.severity}
-                      </span>
-                    </div>
-                    <p className="text-gray-400 text-sm mb-1 flex items-center gap-2">
-                      <FaMapMarkerAlt className="text-xs" />
-                      {alert.location}
-                    </p>
-                    <p className="text-gray-300 text-sm mb-2">{alert.type}</p>
-                    <div className="flex items-center gap-2 text-xs text-gray-500">
-                      <FaClock />
-                      <span>{alert.time}</span>
-                    </div>
-                  </div>
-                </div>
-                <Link
-                  to={`/cameras/${alert.id}`}
-                  className="px-3 py-1 bg-primary/20 text-primary hover:bg-primary/30 rounded text-xs font-semibold transition-colors flex items-center gap-2"
-                >
-                  <FaEye />
-                  View
-                </Link>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Available Cameras */}
-        <div className="glassmorphism p-6 rounded-xl border border-white/10">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-xl font-bold text-white">Available Cameras</h2>
-            <Link to="/cameras" className="text-primary hover:text-cyan-400 text-sm transition-colors">
-              View All Cameras
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {availableCameras.map((camera) => (
-              <div
-                key={camera.id}
-                className="glassmorphism p-4 rounded-xl border border-white/10 hover:border-primary/50 transition-all duration-300"
-              >
-                <div className="flex items-start justify-between mb-3">
-                  <h3 className="text-white font-semibold">{camera.name}</h3>
-                  <span
-                    className={`px-2 py-1 rounded-full text-xs font-semibold ${
-                      camera.status === 'ONLINE'
-                        ? 'bg-green-500/20 text-green-400'
-                        : 'bg-red-500/20 text-red-400'
-                    }`}
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead>
+                <tr className="border-b border-white/10">
+                  <th className="text-left py-3 px-4 text-gray-400 font-semibold text-sm">Type</th>
+                  <th className="text-left py-3 px-4 text-gray-400 font-semibold text-sm">Activity</th>
+                  <th className="text-left py-3 px-4 text-gray-400 font-semibold text-sm">Description</th>
+                  <th className="text-left py-3 px-4 text-gray-400 font-semibold text-sm">User</th>
+                  <th className="text-left py-3 px-4 text-gray-400 font-semibold text-sm">Time</th>
+                  <th className="text-left py-3 px-4 text-gray-400 font-semibold text-sm">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {recentActivities.map((activity) => (
+                  <tr
+                    key={activity.id}
+                    className="border-b border-white/5 hover:bg-white/5 transition-colors"
                   >
-                    {camera.status}
-                  </span>
-                </div>
-
-                <p className="text-gray-400 text-xs mb-1 flex items-center gap-2">
-                  <FaMapMarkerAlt />
-                  {camera.location}
-                </p>
-                <p className="text-gray-500 text-xs mb-4">{camera.building}</p>
-
-                <Link
-                  to={`/cameras/${camera.id}`}
-                  className="w-full btn-primary text-sm py-2 flex items-center justify-center gap-2"
-                >
-                  <FaEye />
-                  View Camera
-                </Link>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Available Reports & Notifications */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Available Reports */}
-          <div className="glassmorphism p-6 rounded-xl border border-white/10">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xl font-bold text-white">Available Reports</h2>
-              <Link to="/reports" className="text-primary hover:text-cyan-400 text-sm transition-colors">
-                View All
-              </Link>
-            </div>
-
-            <div className="space-y-3">
-              {availableReports.map((report) => (
-                <div
-                  key={report.id}
-                  className="p-4 bg-white/5 rounded-lg hover:bg-white/10 transition-colors"
-                >
-                  <div className="flex items-start justify-between mb-2">
-                    <div className="flex items-start gap-3">
-                      <div className="p-2 bg-purple-500/20 rounded-lg">
-                        <FaFileAlt className="text-purple-400" />
+                    <td className="py-4 px-4">
+                      <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-white/5">
+                        {getActivityIcon(activity.type)}
                       </div>
-                      <div>
-                        <h3 className="text-white font-semibold mb-1">{report.name}</h3>
-                        <p className="text-gray-400 text-xs mb-2">{report.description}</p>
-                        <div className="flex items-center gap-4 text-xs text-gray-500">
-                          <div className="flex items-center gap-1">
-                            <FaCalendarAlt />
-                            <span>{report.date}</span>
-                          </div>
-                          <span className="px-2 py-0.5 bg-blue-500/20 text-blue-400 rounded-full">
-                            {report.type}
-                          </span>
-                        </div>
+                    </td>
+                    <td className="py-4 px-4">
+                      <p className="text-white font-medium">{activity.title}</p>
+                    </td>
+                    <td className="py-4 px-4">
+                      <p className="text-gray-400 text-sm">{activity.description}</p>
+                    </td>
+                    <td className="py-4 px-4">
+                      <p className="text-gray-300 text-sm">{activity.user}</p>
+                    </td>
+                    <td className="py-4 px-4">
+                      <div className="flex items-center gap-2 text-gray-400 text-sm">
+                        <FaClock className="text-xs" />
+                        <span>{activity.time}</span>
                       </div>
-                    </div>
-                  </div>
-                  <div className="flex gap-2 mt-3">
-                    <Link
-                      to={`/reports/${report.id}`}
-                      className="flex-1 px-3 py-2 bg-primary/20 text-primary hover:bg-primary/30 rounded text-xs font-semibold transition-colors flex items-center justify-center gap-2"
-                    >
-                      <FaEye />
-                      View Report
-                    </Link>
-                    <button className="px-3 py-2 bg-green-500/20 text-green-400 hover:bg-green-500/30 rounded text-xs font-semibold transition-colors">
-                      <FaDownload />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Notifications */}
-          <div className="glassmorphism p-6 rounded-xl border border-white/10">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xl font-bold text-white">Notifications</h2>
-              <Link to="/notifications" className="text-primary hover:text-cyan-400 text-sm transition-colors">
-                View All
-              </Link>
-            </div>
-
-            <div className="space-y-3">
-              {notifications.map((notification) => (
-                <div
-                  key={notification.id}
-                  className="p-4 bg-white/5 rounded-lg hover:bg-white/10 transition-colors"
-                >
-                  <div className="flex items-start gap-3">
-                    <div className={`p-2 rounded-lg ${getNotificationType(notification.type) === 'text-yellow-400' ? 'bg-yellow-500/20' : 'bg-blue-500/20'}`}>
-                      <FaBell className={getNotificationType(notification.type)} />
-                    </div>
-                    <div className="flex-1">
-                      <h3 className="text-white font-semibold mb-1">{notification.title}</h3>
-                      <p className="text-gray-400 text-sm mb-2">{notification.message}</p>
-                      <div className="flex items-center gap-2 text-xs text-gray-500">
-                        <FaClock />
-                        <span>{notification.time}</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
+                    </td>
+                    <td className="py-4 px-4">
+                      <button className="text-primary hover:text-cyan-400 transition-colors">
+                        <FaEye />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
       </div>

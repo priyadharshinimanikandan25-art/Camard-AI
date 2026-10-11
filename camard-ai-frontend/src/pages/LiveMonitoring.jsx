@@ -130,17 +130,32 @@ const LiveMonitoring = () => {
 
   // Perform AI detection
   const performDetection = async () => {
-    if (!videoRef.current || !isStreaming) return
+    if (!videoRef.current || !isStreaming) {
+      console.warn('Detection skipped: video or streaming not ready', { 
+        hasVideoRef: !!videoRef.current, 
+        isStreaming 
+      })
+      return
+    }
 
     try {
       const imageBase64 = captureVideoFrame(videoRef.current)
+      console.log('Captured frame, base64 length:', imageBase64?.length)
+      
+      if (!imageBase64 || imageBase64.length === 0) {
+        console.error('Failed to capture frame or frame is empty')
+        toast.error('Frame capture failed - check console (F12)')
+        return
+      }
       
       let result
       const requestData = {
         image: imageBase64,
         threshold: threshold,
-        cameraId: selectedCamera?.id || null, // Include camera ID if available
+        cameraId: selectedCamera?.id || null,
       }
+
+      console.log(`Starting ${detectionType} detection...`, { frameSize: imageBase64.length, threshold })
 
       switch (detectionType) {
         case 'violence':
@@ -153,7 +168,16 @@ const LiveMonitoring = () => {
           result = await detectIntrusion(requestData.image, requestData.threshold, requestData.cameraId)
           break
         default:
+          console.error('Unknown detection type:', detectionType)
           return
+      }
+
+      console.log(`✓ Detection result for ${detectionType}:`, result)
+      
+      if (!result) {
+        console.error('No result returned from detection service')
+        toast.error('Detection service returned empty result')
+        return
       }
 
       const detectionResult = {
@@ -168,8 +192,10 @@ const LiveMonitoring = () => {
       }
 
       setCurrentDetection(detectionResult)
+      console.log('Detection result added to state:', detectionResult)
       
       if (result.detected) {
+        console.log('✓ Threat detected! Adding to results.')
         setDetectionResults((prev) => [detectionResult, ...prev].slice(0, 10))
         
         // Update stats
@@ -185,9 +211,14 @@ const LiveMonitoring = () => {
           icon: detectionType === 'fire' ? '🔥' : detectionType === 'intrusion' ? '🚨' : '⚠️',
           duration: 5000,
         })
+      } else {
+        console.log('✓ No threat detected (normal frame)')
       }
     } catch (error) {
-      console.error('Detection error:', error)
+      console.error('❌ Detection error:', error)
+      console.error('Error message:', error.message)
+      console.error('Error stack:', error.stack)
+      toast.error(`❌ Detection failed: ${error.message}`)
     }
   }
 

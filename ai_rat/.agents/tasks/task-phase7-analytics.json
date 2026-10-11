@@ -1,0 +1,7 @@
+{
+  "task_id": "task-phase7-analytics",
+  "task_description": "Implement Phase 7: Analytics system with backend aggregation APIs and frontend dashboards for incident trends, crowd metrics, camera status, severity breakdown, detection accuracy, and organization-wide metrics.",
+  "status": "pending",
+  "feature_order": ["FEAT-001", "FEAT-002"],
+  "blocked_reason": null
+}

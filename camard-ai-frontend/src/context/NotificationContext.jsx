@@ -24,7 +24,10 @@ export const NotificationProvider = ({ children }) => {
 
   // Fetch initial notifications
   const fetchNotifications = useCallback(async () => {
-    if (!user?.id) return;
+    if (!user?.id) {
+      setLoading(false);
+      return;
+    }
     
     try {
       setLoading(true);
@@ -110,7 +113,10 @@ export const NotificationProvider = ({ children }) => {
 
   // Connect to SSE
   useEffect(() => {
-    if (!user?.id) return;
+    if (!user?.id) {
+      setLoading(false);
+      return;
+    }
 
     let mounted = true;
 
@@ -180,3 +186,5 @@ export const useNotifications = () => {
   }
   return context;
 };
+
+

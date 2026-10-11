@@ -87,7 +87,7 @@ function App() {
               }
             />
             <Route
-              path="/dashboard/security officer"
+              path="/dashboard/securityofficer"
               element={
                 <ProtectedRoute allowedRoles={['SECURITY OFFICER']}>
                   <SecurityOfficerDashboard />

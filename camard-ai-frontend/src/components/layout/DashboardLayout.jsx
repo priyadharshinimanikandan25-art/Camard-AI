@@ -59,10 +59,8 @@ const DashboardLayout = ({ children }) => {
         { path: '/incidents', icon: FaExclamationTriangle, label: 'Incidents' },
         { path: '/notifications', icon: FaBullhorn, label: 'Notifications' },
         { path: '/dashboards/analytics', icon: FaChartBar, label: 'Analytics' },
-        { path: '/reports/incidents', icon: FaFileAlt, label: 'Incident Reports' },
         { path: '/dashboards/performance', icon: FaTachometerAlt, label: 'Performance' },
-        { path: '/reports', icon: FaFileAlt, label: 'Reports' },
-        { path: '/analytics', icon: FaChartBar, label: 'Analytics' },
+        { path: '/reports/incidents', icon: FaFileAlt, label: 'Reports' },
         { path: '/settings', icon: FaCog, label: 'Settings' },
       ],
       'SECURITY OFFICER': [
@@ -74,11 +72,10 @@ const DashboardLayout = ({ children }) => {
       MANAGER: [
         { path: '/cameras', icon: FaCamera, label: 'Cameras' },
         { path: '/incidents', icon: FaExclamationTriangle, label: 'Incidents' },
+        { path: '/notifications', icon: FaBullhorn, label: 'Notifications' },
         { path: '/dashboards/analytics', icon: FaChartBar, label: 'Analytics' },
-        { path: '/reports/incidents', icon: FaFileAlt, label: 'Incident Reports' },
         { path: '/dashboards/performance', icon: FaTachometerAlt, label: 'Performance' },
-        { path: '/reports', icon: FaFileAlt, label: 'Reports' },
-        { path: '/analytics', icon: FaChartBar, label: 'Analytics' },
+        { path: '/reports/incidents', icon: FaFileAlt, label: 'Reports' },
         { path: '/settings', icon: FaCog, label: 'Settings' },
       ],
       OPERATOR: [
@@ -89,11 +86,10 @@ const DashboardLayout = ({ children }) => {
       ],
       VIEWER: [
         { path: '/cameras', icon: FaCamera, label: 'Cameras' },
-        { path: '/dashboards/analytics', icon: FaChartBar, label: 'Analytics' },
-        { path: '/reports/incidents', icon: FaFileAlt, label: 'Incident Reports' },
-        { path: '/dashboards/performance', icon: FaTachometerAlt, label: 'Performance' },
-        { path: '/reports', icon: FaFileAlt, label: 'Reports' },
         { path: '/notifications', icon: FaBullhorn, label: 'Notifications' },
+        { path: '/dashboards/analytics', icon: FaChartBar, label: 'Analytics' },
+        { path: '/dashboards/performance', icon: FaTachometerAlt, label: 'Performance' },
+        { path: '/reports/incidents', icon: FaFileAlt, label: 'Reports' },
         { path: '/settings', icon: FaCog, label: 'Settings' },
       ],
     }
