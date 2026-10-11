@@ -132,8 +132,8 @@ public class UserService {
             throw new RuntimeException("User account is not active");
         }
 
-        // Generate JWT token
-        String token = jwtTokenProvider.generateToken(request.getEmail());
+        // Generate JWT token with organization ID
+        String token = jwtTokenProvider.generateToken(request.getEmail(), user.getOrganization().getId());
         log.info("Login successful for user: {}", request.getEmail());
 
         return LoginResponse.builder()

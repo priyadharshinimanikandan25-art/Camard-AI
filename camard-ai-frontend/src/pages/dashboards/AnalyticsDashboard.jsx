@@ -16,7 +16,7 @@ import {
   Legend,
 } from 'chart.js'
 import DashboardLayout from '../../components/layout/DashboardLayout'
-import { FaChartLine, FaAlertTriangle, FaCamera } from 'react-icons/fa'
+import { FaChartLine, FaExclamationTriangle, FaCamera } from 'react-icons/fa'
 import toast from 'react-hot-toast'
 
 // Register ChartJS components
@@ -315,7 +315,7 @@ const AnalyticsDashboard = () => {
                   {metrics?.highSeverityCount || 0}
                 </p>
               </div>
-              <FaAlertTriangle className="text-4xl text-red-400 opacity-20" />
+              <FaExclamationTriangle className="text-4xl text-red-400 opacity-20" />
             </div>
           </div>
 

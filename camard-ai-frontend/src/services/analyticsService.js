@@ -10,7 +10,7 @@ import apiClient from './api'
  */
 export const getIncidentTrends = async (params) => {
   try {
-    const response = await apiClient.get('/v1/analytics/incident-trends', { params })
+    const response = await apiClient.get('/api/v1/analytics/incident-trends', { params })
     return response.data
   } catch (error) {
     console.error('Get incident trends error:', error)
@@ -23,7 +23,7 @@ export const getIncidentTrends = async (params) => {
  */
 export const getCrowdMetrics = async (params) => {
   try {
-    const response = await apiClient.get('/v1/analytics/crowd-metrics', { params })
+    const response = await apiClient.get('/api/v1/analytics/crowd-metrics', { params })
     return response.data
   } catch (error) {
     console.error('Get crowd metrics error:', error)
@@ -36,7 +36,7 @@ export const getCrowdMetrics = async (params) => {
  */
 export const getCameraStatus = async (params) => {
   try {
-    const response = await apiClient.get('/v1/analytics/camera-status', { params })
+    const response = await apiClient.get('/api/v1/analytics/camera-status', { params })
     return response.data
   } catch (error) {
     console.error('Get camera status error:', error)
@@ -49,7 +49,7 @@ export const getCameraStatus = async (params) => {
  */
 export const getSeverityBreakdown = async (params) => {
   try {
-    const response = await apiClient.get('/v1/analytics/severity-breakdown', { params })
+    const response = await apiClient.get('/api/v1/analytics/severity-breakdown', { params })
     return response.data
   } catch (error) {
     console.error('Get severity breakdown error:', error)
@@ -62,7 +62,7 @@ export const getSeverityBreakdown = async (params) => {
  */
 export const getDetectionAccuracy = async (params) => {
   try {
-    const response = await apiClient.get('/v1/analytics/detection-accuracy', { params })
+    const response = await apiClient.get('/api/v1/analytics/detection-accuracy', { params })
     return response.data
   } catch (error) {
     console.error('Get detection accuracy error:', error)
@@ -75,7 +75,7 @@ export const getDetectionAccuracy = async (params) => {
  */
 export const getOrganizationMetrics = async (params) => {
   try {
-    const response = await apiClient.get('/v1/analytics/organization-metrics', { params })
+    const response = await apiClient.get('/api/v1/analytics/organization-metrics', { params })
     return response.data
   } catch (error) {
     console.error('Get organization metrics error:', error)

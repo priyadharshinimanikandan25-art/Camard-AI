@@ -41,6 +41,13 @@ public class JwtTokenProvider {
     }
 
     /**
+     * Generate JWT token with organization ID
+     */
+    public String generateToken(String username, Long organizationId) {
+        return createToken(username, organizationId);
+    }
+
+    /**
      * Create JWT token
      */
     private String createToken(String username) {
@@ -51,6 +58,24 @@ public class JwtTokenProvider {
 
         return Jwts.builder()
                 .subject(username)
+                .issuedAt(now)
+                .expiration(expiryDate)
+                .signWith(key, SignatureAlgorithm.HS512)
+                .compact();
+    }
+
+    /**
+     * Create JWT token with organization ID claim
+     */
+    private String createToken(String username, Long organizationId) {
+        Date now = new Date();
+        Date expiryDate = new Date(now.getTime() + jwtExpirationMs);
+
+        SecretKey key = Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8));
+
+        return Jwts.builder()
+                .subject(username)
+                .claim("organizationId", organizationId)
                 .issuedAt(now)
                 .expiration(expiryDate)
                 .signWith(key, SignatureAlgorithm.HS512)
@@ -81,6 +106,35 @@ public class JwtTokenProvider {
         } catch (IllegalArgumentException ex) {
             log.error("JWT claims string is empty", ex);
             throw new JwtException("JWT claims string is empty");
+        }
+    }
+
+    /**
+     * Get organization ID from JWT token
+     */
+    public Long getOrganizationIdFromToken(String token) {
+        try {
+            SecretKey key = Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8));
+            Object orgIdObj = Jwts.parser()
+                    .verifyWith(key)
+                    .build()
+                    .parseSignedClaims(token)
+                    .getPayload()
+                    .get("organizationId");
+            
+            if (orgIdObj == null) {
+                return null;
+            }
+            
+            // Handle both Integer and Long types from JWT claims
+            if (orgIdObj instanceof Number) {
+                return ((Number) orgIdObj).longValue();
+            }
+            
+            return null;
+        } catch (JwtException ex) {
+            log.error("Error extracting organization ID from token: {}", ex.getMessage());
+            return null;
         }
     }
 
