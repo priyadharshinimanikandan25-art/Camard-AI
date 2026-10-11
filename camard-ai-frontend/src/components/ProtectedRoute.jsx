@@ -17,9 +17,8 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
     return <Navigate to="/login" replace />
   }
 
-  if (allowedRoles && !allowedRoles.includes(user?.role)) {
-    return <Navigate to="/access-denied" replace />
-  }
+  // All authenticated users can access all dashboards regardless of role
+  // (allowedRoles parameter is ignored to enable full access)
 
   return children
 }

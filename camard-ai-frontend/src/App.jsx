@@ -77,11 +77,11 @@ function App() {
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
 
-            {/* Role-Based Dashboard Routes */}
+            {/* Role-Based Dashboard Routes - All accessible to any authenticated user */}
             <Route
               path="/dashboard/admin"
               element={
-                <ProtectedRoute allowedRoles={['ADMIN']}>
+                <ProtectedRoute>
                   <AdminDashboard />
                 </ProtectedRoute>
               }
@@ -89,7 +89,7 @@ function App() {
             <Route
               path="/dashboard/securityofficer"
               element={
-                <ProtectedRoute allowedRoles={['SECURITY OFFICER']}>
+                <ProtectedRoute>
                   <SecurityOfficerDashboard />
                 </ProtectedRoute>
               }
@@ -97,7 +97,7 @@ function App() {
             <Route
               path="/dashboard/manager"
               element={
-                <ProtectedRoute allowedRoles={['MANAGER']}>
+                <ProtectedRoute>
                   <ManagerDashboard />
                 </ProtectedRoute>
               }
@@ -105,7 +105,7 @@ function App() {
             <Route
               path="/dashboard/operator"
               element={
-                <ProtectedRoute allowedRoles={['OPERATOR']}>
+                <ProtectedRoute>
                   <OperatorDashboard />
                 </ProtectedRoute>
               }
@@ -113,7 +113,7 @@ function App() {
             <Route
               path="/dashboard/viewer"
               element={
-                <ProtectedRoute allowedRoles={['VIEWER']}>
+                <ProtectedRoute>
                   <ViewerDashboard />
                 </ProtectedRoute>
               }
@@ -167,7 +167,7 @@ function App() {
             <Route
               path="/dashboards/analytics"
               element={
-                <ProtectedRoute allowedRoles={['VIEWER', 'ANALYST', 'MANAGER', 'ADMIN']}>
+                <ProtectedRoute>
                   <AnalyticsDashboard />
                 </ProtectedRoute>
               }
@@ -175,7 +175,7 @@ function App() {
             <Route
               path="/dashboards/performance"
               element={
-                <ProtectedRoute allowedRoles={['VIEWER', 'ANALYST', 'MANAGER', 'ADMIN']}>
+                <ProtectedRoute>
                   <PerformanceDashboard />
                 </ProtectedRoute>
               }
@@ -183,7 +183,7 @@ function App() {
             <Route
               path="/reports/incidents"
               element={
-                <ProtectedRoute allowedRoles={['VIEWER', 'ANALYST', 'MANAGER', 'ADMIN']}>
+                <ProtectedRoute>
                   <IncidentReport />
                 </ProtectedRoute>
               }
