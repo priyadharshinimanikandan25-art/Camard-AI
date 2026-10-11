@@ -90,21 +90,23 @@ export const NotificationProvider = ({ children }) => {
   // Delete notification
   const deleteNotif = useCallback(async (notificationId) => {
     try {
+      // Check if the notification was unread before deletion
+      const wasUnread = notifications.find((n) => n.id === notificationId)?.status === 'UNREAD';
+      
       await deleteNotification(notificationId);
+      
+      // Remove from state
       setNotifications((prev) => prev.filter((n) => n.id !== notificationId));
-      // Only decrease unread count if it was unread
-      setNotifications((prev) => {
-        const wasUnread = prev.find((n) => n.id === notificationId)?.status === 'UNREAD';
-        if (wasUnread) {
-          setUnreadCount((count) => Math.max(0, count - 1));
-        }
-        return prev;
-      });
+      
+      // Update unread count if it was unread
+      if (wasUnread) {
+        setUnreadCount((prev) => Math.max(0, prev - 1));
+      }
     } catch (error) {
       console.error('Error deleting notification:', error);
       toast.error('Failed to delete notification');
     }
-  }, []);
+  }, [notifications]);
 
   // Connect to SSE
   useEffect(() => {
