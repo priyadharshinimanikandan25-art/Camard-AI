@@ -1,41 +1,50 @@
 package com.example.camard.AI.service;
 
-import java.util.Map;
+import com.example.camard.AI.dto.notification.NotificationResponse;
 
 /**
- * Service interface for WebSocket real-time notifications
+ * Service for sending real-time WebSocket notifications
+ * Broadcasts incidents and updates to connected clients
  */
 public interface WebSocketNotificationService {
     
     /**
-     * Send notification to all connected clients
-     * @param message Notification message
+     * Send notification to specific user via WebSocket
      */
-    void sendGlobalNotification(Map<String, Object> message);
+    void sendNotificationToUser(Long userId, NotificationResponse notification);
     
     /**
-     * Send incident alert to all clients
-     * @param incidentData Incident data
+     * Broadcast notification to all users in organization
      */
-    void sendIncidentAlert(Map<String, Object> incidentData);
+    void broadcastToOrganization(Long organizationId, NotificationResponse notification);
+    
+    /**
+     * Broadcast incident alert
+     */
+    void broadcastIncidentAlert(Long organizationId, String title, String message);
+    
+    /**
+     * Send incident status update
+     */
+    void sendIncidentStatusUpdate(Long organizationId, Long incidentId, String status);
     
     /**
      * Send camera status update
-     * @param cameraId Camera ID
-     * @param status Status data
      */
-    void sendCameraStatusUpdate(Long cameraId, Map<String, Object> status);
+    void sendCameraStatusUpdate(Long organizationId, Long cameraId, String status);
     
     /**
-     * Send dashboard stats update
-     * @param stats Dashboard statistics
+     * Send global notification (to all connected clients)
      */
-    void sendDashboardUpdate(Map<String, Object> stats);
+    void sendGlobalNotification(java.util.Map<String, Object> data);
     
     /**
-     * Send notification to specific user
-     * @param userId User ID
-     * @param message Notification message
+     * Send incident alert
      */
-    void sendUserNotification(Long userId, Map<String, Object> message);
+    void sendIncidentAlert(java.util.Map<String, Object> data);
+    
+    /**
+     * Send dashboard update
+     */
+    void sendDashboardUpdate(java.util.Map<String, Object> data);
 }

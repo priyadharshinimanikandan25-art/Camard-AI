@@ -7,7 +7,13 @@ package com.example.camard.AI.enums;
 public enum Role {
     
     /**
-     * Administrator - Full system access
+     * Super Administrator - Full platform access
+     * Can manage organizations, organization admins, and access platform-level settings
+     */
+    SUPER_ADMIN,
+    
+    /**
+     * Administrator - Full system access within organization
      * Can perform all operations including camera registration, user management
      */
     ADMIN,
@@ -16,7 +22,7 @@ public enum Role {
      * Security Officer - Monitor and respond to incidents
      * Can view cameras, live monitoring, and incidents
      */
-    SECURITY,
+    SECURITY_OFFICER,
     
     /**
      * Manager - Departmental oversight

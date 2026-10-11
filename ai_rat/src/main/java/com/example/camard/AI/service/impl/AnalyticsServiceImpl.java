@@ -40,8 +40,8 @@ public class AnalyticsServiceImpl implements AnalyticsService {
         
         // Camera statistics
         analytics.setTotalCameras((int) cameraRepository.count());
-        analytics.setActiveCameras((int) cameraRepository.countByStatus(CameraStatus.ACTIVE));
-        analytics.setInactiveCameras((int) cameraRepository.countByStatus(CameraStatus.INACTIVE));
+        analytics.setActiveCameras((int) cameraRepository.countByStatus(CameraStatus.ONLINE));
+        analytics.setInactiveCameras((int) cameraRepository.countByStatus(CameraStatus.OFFLINE));
         
         // Incident statistics for the day
         LocalDateTime startOfDay = date.atStartOfDay();
@@ -60,7 +60,7 @@ public class AnalyticsServiceImpl implements AnalyticsService {
         analytics.setResolvedIncidents((int) dayIncidents.stream()
             .filter(i -> i.getStatus() == IncidentStatus.RESOLVED).count());
         analytics.setPendingIncidents((int) dayIncidents.stream()
-            .filter(i -> i.getStatus() == IncidentStatus.PENDING).count());
+            .filter(i -> i.getStatus() == IncidentStatus.NEW).count());
         
         // Calculate detection accuracy (mock calculation)
         int totalDetections = dayIncidents.size();
@@ -111,15 +111,15 @@ public class AnalyticsServiceImpl implements AnalyticsService {
         
         // Current stats
         dashboard.put("totalCameras", cameraRepository.count());
-        dashboard.put("activeCameras", cameraRepository.countByStatus(CameraStatus.ACTIVE));
-        dashboard.put("inactiveCameras", cameraRepository.countByStatus(CameraStatus.INACTIVE));
+        dashboard.put("activeCameras", cameraRepository.countByStatus(CameraStatus.ONLINE));
+        dashboard.put("inactiveCameras", cameraRepository.countByStatus(CameraStatus.OFFLINE));
         dashboard.put("totalIncidents", incidentRepository.count());
         
         // Today's stats
         LocalDateTime startOfToday = LocalDateTime.now().with(LocalTime.MIN);
         dashboard.put("todayIncidents", incidentRepository.countTodayIncidents(startOfToday));
         dashboard.put("highRiskIncidents", incidentRepository.countByRiskLevel(RiskLevel.HIGH));
-        dashboard.put("pendingIncidents", incidentRepository.countByStatus(IncidentStatus.PENDING));
+        dashboard.put("pendingIncidents", incidentRepository.countByStatus(IncidentStatus.NEW));
         
         // Get last 7 days analytics
         LocalDate endDate = LocalDate.now();

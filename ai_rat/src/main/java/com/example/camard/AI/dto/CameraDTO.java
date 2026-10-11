@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 
 /**
- * DTO for Camera entity
+ * DTO for Camera entity - used for all camera operations
  */
 @Data
 @NoArgsConstructor
@@ -20,15 +20,15 @@ import java.time.LocalDateTime;
 public class CameraDTO {
 
     /**
-     * Camera ID
+     * Camera ID (response only)
      */
     private Long id;
 
     /**
-     * Camera name
+     * Camera name - unique per organization
      */
     @NotBlank(message = "Camera name is required")
-    @Size(max = 100, message = "Camera name must not exceed 100 characters")
+    @Size(min = 2, max = 100, message = "Camera name must be between 2 and 100 characters")
     private String cameraName;
 
     /**
@@ -38,70 +38,79 @@ public class CameraDTO {
     private CameraType cameraType;
 
     /**
-     * Camera URL for IP cameras
+     * Camera URL/RTSP URL for IP cameras and CCTV
+     * Example: rtsp://192.168.1.100:554/stream
      */
     @Size(max = 500, message = "Camera URL must not exceed 500 characters")
+    @Pattern(regexp = "^(rtsp://|http://|https://)?.*$", 
+            message = "Camera URL must be a valid URL")
     private String cameraUrl;
 
     /**
-     * Device index for webcams
+     * Device index for local webcams (0 = first camera, 1 = second, etc.)
      */
     @Min(value = 0, message = "Device index must be 0 or greater")
+    @Max(value = 100, message = "Device index must not exceed 100")
     private Integer deviceIndex;
 
     /**
-     * Organization name
+     * Organization ID - required and enforces multi-tenant isolation
      */
-    @Size(max = 200, message = "Organization name must not exceed 200 characters")
+    @NotNull(message = "Organization ID is required")
+    @Positive(message = "Organization ID must be positive")
+    private Long organizationId;
+
+    /**
+     * Organization name (response only)
+     */
+    @Size(max = 255, message = "Organization name must not exceed 255 characters")
     private String organizationName;
 
     /**
-     * Building name
+     * Location ID - optional, links camera to specific location
      */
-    private String building;
-
-    /**
-     * Floor number or name
-     */
-    private String floor;
-
-    /**
-     * Room number or name
-     */
-    private String room;
-
-    /**
-     * Department name
-     */
-    private String department;
-
-    /**
-     * Latitude coordinate
-     */
-    private Double latitude;
-
-    /**
-     * Longitude coordinate
-     */
-    private Double longitude;
-
-    /**
-     * Location ID - foreign key reference
-     */
+    @Positive(message = "Location ID must be positive")
     private Long locationId;
 
     /**
-     * Location details (for response)
+     * Location details (response only)
      */
     private CameraLocationDTO location;
 
     /**
-     * Camera status
+     * Camera connection status
      */
     private CameraStatus status;
 
     /**
-     * Created timestamp
+     * Connection status message (e.g., error details)
+     */
+    private String statusMessage;
+
+    /**
+     * Whether camera is actively streaming
+     */
+    private Boolean isStreaming;
+
+    /**
+     * Current FPS (frames per second) if available
+     */
+    @Min(value = 0, message = "FPS must be 0 or greater")
+    @Max(value = 120, message = "FPS must not exceed 120")
+    private Integer currentFps;
+
+    /**
+     * Last successful connection time
+     */
+    private LocalDateTime lastConnectionTime;
+
+    /**
+     * Timestamp when camera was created
      */
     private LocalDateTime createdAt;
+
+    /**
+     * Timestamp when camera was last updated
+     */
+    private LocalDateTime updatedAt;
 }

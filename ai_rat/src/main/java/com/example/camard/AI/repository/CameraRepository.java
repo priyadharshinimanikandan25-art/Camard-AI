@@ -15,15 +15,17 @@ public interface CameraRepository extends JpaRepository<Camera, Long> {
     
     List<Camera> findByStatus(CameraStatus status);
     
-    List<Camera> findByOrganizationName(String organizationName);
-    
-    List<Camera> findByBuilding(String building);
-    
-    List<Camera> findByDepartment(String department);
-    
     boolean existsByCameraName(String cameraName);
     
     long countByStatus(CameraStatus status);
     
-    long countByOrganizationName(String organizationName);
+    /**
+     * Find cameras by organization ID (for multi-tenant support)
+     */
+    List<Camera> findByOrganizationId(Long organizationId);
+    
+    /**
+     * Find cameras by location ID
+     */
+    List<Camera> findByLocationId(Long locationId);
 }

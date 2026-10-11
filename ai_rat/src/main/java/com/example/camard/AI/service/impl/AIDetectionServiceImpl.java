@@ -195,14 +195,23 @@ public class AIDetectionServiceImpl implements AIDetectionService {
      */
     private void createIncidentRecord(Long cameraId, IncidentType type, RiskLevel riskLevel, double confidence) {
         try {
-            Incident incident = new Incident();
-            incident.setCamera(cameraRepository.findById(cameraId).orElse(null));
-            incident.setIncidentType(type);
-            incident.setRiskLevel(riskLevel);
-            incident.setStatus(IncidentStatus.PENDING);
-            incident.setDetectedAt(LocalDateTime.now());
-            incident.setDescription(String.format("%s detected with %.2f%% confidence", 
-                    type.name(), confidence * 100));
+            var camera = cameraRepository.findById(cameraId).orElse(null);
+            if (camera == null) {
+                log.warn("Camera not found for incident creation: {}", cameraId);
+                return;
+            }
+            
+            Incident incident = Incident.builder()
+                    .camera(camera)
+                    .organization(camera.getOrganization())
+                    .incidentType(type)
+                    .riskLevel(riskLevel)
+                    .status(IncidentStatus.NEW)
+                    .detectedAt(LocalDateTime.now())
+                    .description(String.format("%s detected with %.2f%% confidence", 
+                            type.name(), confidence * 100))
+                    .confidence(confidence)
+                    .build();
             
             Incident savedIncident = incidentRepository.save(incident);
             log.info("Created incident record: {} for camera {}", type, cameraId);
@@ -217,7 +226,12 @@ public class AIDetectionServiceImpl implements AIDetectionService {
             incidentData.put("detectedAt", savedIncident.getDetectedAt().toString());
             incidentData.put("description", savedIncident.getDescription());
             
-            webSocketNotificationService.sendIncidentAlert(incidentData);
+            // Broadcast incident alert via WebSocket
+            webSocketNotificationService.broadcastIncidentAlert(
+                    savedIncident.getOrganization().getId(),
+                    String.format("Incident Detected: %s", type),
+                    savedIncident.getDescription()
+            );
             
         } catch (Exception e) {
             log.error("Error creating incident record: {}", e.getMessage());

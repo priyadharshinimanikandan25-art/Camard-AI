@@ -5,7 +5,7 @@ import { AuthProvider } from './context/AuthContext'
 import ProtectedRoute from './components/ProtectedRoute'
 
 // Auth Pages - Eagerly loaded
-import Login from './pages/auth/Login.fixed'
+import Login from './pages/auth/Login'
 import Register from './pages/auth/Register'
 
 // Lazy load all dashboard and page components
@@ -14,6 +14,7 @@ const SecurityOfficerDashboard = lazy(() => import('./pages/dashboards/SecurityO
 const ManagerDashboard = lazy(() => import('./pages/dashboards/ManagerDashboard'))
 const OperatorDashboard = lazy(() => import('./pages/dashboards/OperatorDashboard'))
 const ViewerDashboard = lazy(() => import('./pages/dashboards/ViewerDashboard'))
+const RealtimeDashboard = lazy(() => import('./pages/RealtimeDashboard'))
 
 const CameraManagement = lazy(() => import('./pages/cameras/CameraManagement'))
 const CameraLocations = lazy(() => import('./pages/locations/CameraLocations'))
@@ -141,6 +142,14 @@ function App() {
             />
 
             {/* Monitoring & Management Routes */}
+            <Route
+              path="/realtime"
+              element={
+                <ProtectedRoute>
+                  <RealtimeDashboard />
+                </ProtectedRoute>
+              }
+            />
             <Route
               path="/live-monitoring"
               element={

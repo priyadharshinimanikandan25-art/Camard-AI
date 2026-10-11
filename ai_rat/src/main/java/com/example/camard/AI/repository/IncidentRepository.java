@@ -33,4 +33,43 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
     
     @Query("SELECT COUNT(i) FROM Incident i WHERE i.detectedAt >= :today")
     long countTodayIncidents(@Param("today") LocalDateTime today);
+    
+    /**
+     * Find incidents by organization ID (for multi-tenant support)
+     */
+    List<Incident> findByOrganizationId(Long organizationId);
+    
+    /**
+     * Find incidents by organization and status
+     */
+    List<Incident> findByOrganizationIdAndStatus(Long organizationId, IncidentStatus status);
+    
+    /**
+     * Find incidents by organization and multiple statuses
+     */
+    List<Incident> findByOrganizationIdAndStatusIn(Long organizationId, List<IncidentStatus> statuses);
+    
+    /**
+     * Find incident by ID and organization ID (for org boundary validation)
+     */
+    Incident findByIdAndOrganizationId(Long id, Long organizationId);
+    
+    /**
+     * Find incidents by organization and date range
+     */
+    @Query("SELECT i FROM Incident i WHERE i.organization.id = :organizationId AND i.detectedAt BETWEEN :startDate AND :endDate")
+    List<Incident> findByOrganizationIdAndDetectedAtBetween(
+        @Param("organizationId") Long organizationId, 
+        @Param("startDate") LocalDateTime startDate, 
+        @Param("endDate") LocalDateTime endDate);
+    
+    /**
+     * Count incidents by organization
+     */
+    long countByOrganizationId(Long organizationId);
+    
+    /**
+     * Count incidents by organization and multiple statuses
+     */
+    long countByOrganizationIdAndStatusIn(Long organizationId, List<IncidentStatus> statuses);
 }

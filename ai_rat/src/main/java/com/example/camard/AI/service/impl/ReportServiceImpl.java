@@ -34,7 +34,7 @@ public class ReportServiceImpl implements ReportService {
         report.setDescription(dto.getDescription());
         report.setStartDate(dto.getStartDate());
         report.setEndDate(dto.getEndDate());
-        report.setGeneratedBy(dto.getGeneratedBy());
+        // report.setGeneratedBy(dto.getGeneratedBy()); // Will be set by controller
         report.setGeneratedAt(LocalDateTime.now());
         
         // Calculate statistics based on date range
@@ -57,7 +57,7 @@ public class ReportServiceImpl implements ReportService {
         
         report.setTotalCameras((int) cameraRepository.count());
         report.setActiveCameras((int) cameraRepository.countByStatus(
-            com.example.camard.AI.enums.CameraStatus.ACTIVE));
+            com.example.camard.AI.enums.CameraStatus.ONLINE));
         
         report.setStatus("COMPLETED");
         

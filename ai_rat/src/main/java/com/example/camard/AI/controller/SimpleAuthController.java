@@ -9,8 +9,9 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Simple REST Controller for testing API endpoints without dependencies
+ * DISABLED: Use AuthController instead for database-backed authentication
  */
-@RestController
+// @RestController
 @RequestMapping("/api")
 @CrossOrigin(origins = "*")
 public class SimpleAuthController {

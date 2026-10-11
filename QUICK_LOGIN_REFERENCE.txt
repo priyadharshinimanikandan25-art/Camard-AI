@@ -1,0 +1,89 @@
+================================================================================
+                   CAMARD AI - QUICK LOGIN REFERENCE
+================================================================================
+
+FRONTEND URL: http://localhost:3000
+BACKEND API:  http://localhost:8080
+
+================================================================================
+                          ADMIN ACCOUNT
+================================================================================
+EMAIL:    admin@camardai.com
+PASSWORD: Admin@123456
+ROLE:     ADMIN (Full Access)
+
+================================================================================
+                         MANAGER ACCOUNT
+================================================================================
+EMAIL:    manager@camardai.com
+PASSWORD: Manager@123456
+ROLE:     MANAGER (Manage Cameras & Incidents)
+
+================================================================================
+                        OPERATOR ACCOUNT
+================================================================================
+EMAIL:    operator@camardai.com
+PASSWORD: Operator@123456
+ROLE:     OPERATOR (Monitor & Acknowledge Incidents)
+
+================================================================================
+                        VIEWER ACCOUNT
+================================================================================
+EMAIL:    viewer@camardai.com
+PASSWORD: Viewer@123456
+ROLE:     USER (Read-Only Access)
+
+================================================================================
+                     HOW TO TEST EACH ROLE
+================================================================================
+
+1. ADMIN - Try everything!
+   - Create cameras
+   - Manage users
+   - Configure system
+   - View all data
+
+2. MANAGER - Limited admin features
+   - Create/Edit cameras (OK)
+   - Create users (NO - Admin only)
+   - Generate reports (OK)
+   - View all incidents (OK)
+
+3. OPERATOR - Monitor & respond
+   - View incidents (OK)
+   - Acknowledge threats (OK)
+   - Create cameras (NO)
+   - Manage users (NO)
+
+4. VIEWER - Read-only
+   - View incidents (OK - limited)
+   - Modify anything (NO)
+   - Full analytics (NO)
+
+================================================================================
+                    QUICK API TEST COMMAND
+================================================================================
+
+Get JWT Token:
+curl -X POST http://localhost:8080/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username":"admin@camardai.com","password":"Admin@123456"}'
+
+Use Token:
+curl http://localhost:8080/api/cameras \
+  -H "Authorization: Bearer <TOKEN>"
+
+================================================================================
+                       REMEMBER TO TEST
+================================================================================
+
+- Login with each role
+- Try creating/editing/deleting items
+- Check permission errors (403 Forbidden)
+- Review role-specific dashboards
+- Test API endpoints with different tokens
+- Verify JWT token expiry (1 hour)
+
+Ready to test RBAC? Let's go!
+
+================================================================================

@@ -6,29 +6,19 @@ package com.example.camard.AI.enums;
 public enum IncidentStatus {
     
     /**
-     * Incident is pending review
+     * Incident is newly detected
      */
-    PENDING,
+    NEW,
     
     /**
-     * Incident has been detected and reported
+     * Incident has been acknowledged by personnel
      */
-    DETECTED,
+    ACKNOWLEDGED,
     
     /**
      * Incident is under investigation
      */
     INVESTIGATING,
-    
-    /**
-     * Incident has been acknowledged by security personnel
-     */
-    ACKNOWLEDGED,
-    
-    /**
-     * Action is being taken to resolve the incident
-     */
-    IN_PROGRESS,
     
     /**
      * Incident has been resolved

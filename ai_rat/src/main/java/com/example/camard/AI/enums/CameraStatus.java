@@ -6,22 +6,22 @@ package com.example.camard.AI.enums;
 public enum CameraStatus {
     
     /**
-     * Camera is active and recording
+     * Camera is online and operational
      */
-    ACTIVE,
-    
-    /**
-     * Camera is temporarily inactive
-     */
-    INACTIVE,
-    
-    /**
-     * Camera is under maintenance
-     */
-    MAINTENANCE,
+    ONLINE,
     
     /**
      * Camera is offline or disconnected
      */
-    OFFLINE
+    OFFLINE,
+    
+    /**
+     * Camera is under maintenance
+     */
+    UNDER_MAINTENANCE,
+    
+    /**
+     * Camera is disabled
+     */
+    DISABLED
 }

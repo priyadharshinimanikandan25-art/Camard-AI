@@ -63,6 +63,13 @@ public class IncidentDTO {
     private RiskLevel riskLevel;
 
     /**
+     * Model confidence (0-1)
+     */
+    @DecimalMin(value = "0.0", message = "Confidence must be between 0 and 1")
+    @DecimalMax(value = "1.0", message = "Confidence must be between 0 and 1")
+    private Double confidence;
+
+    /**
      * Detailed description
      */
     @Size(max = 5000, message = "Description must not exceed 5000 characters")

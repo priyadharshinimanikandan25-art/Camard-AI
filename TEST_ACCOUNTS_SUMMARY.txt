@@ -1,0 +1,222 @@
+================================================================================
+                    CAMARD AI - RBAC TEST ACCOUNTS
+================================================================================
+
+✅ STATUS: READY FOR LOGIN
+
+Four test accounts have been created with different role-based access levels.
+
+================================================================================
+                         TEST ACCOUNT CREDENTIALS
+================================================================================
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 1. ADMIN ACCOUNT (Full System Access)                                       │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ Email:    admin@camardai.com                                               │
+│ Password: Admin@123456                                                     │
+│ Username: admin_user                                                       │
+│ Role:     ADMIN                                                            │
+│ Access:   ✅ Full access to all features                                   │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 2. MANAGER ACCOUNT (Camera & Incident Management)                          │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ Email:    manager@camardai.com                                             │
+│ Password: Manager@123456                                                   │
+│ Username: manager_user                                                     │
+│ Role:     MANAGER                                                          │
+│ Access:   ✅ Manage cameras, incidents, generate reports                  │
+│           ❌ Cannot create users or configure system                       │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 3. OPERATOR ACCOUNT (Incident Monitoring)                                  │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ Email:    operator@camardai.com                                            │
+│ Password: Operator@123456                                                  │
+│ Username: operator_user                                                    │
+│ Role:     OPERATOR                                                         │
+│ Access:   ✅ View and acknowledge incidents, view analytics               │
+│           ❌ Cannot create/edit cameras or manage users                    │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 4. VIEWER ACCOUNT (Read-Only Access)                                       │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ Email:    viewer@camardai.com                                              │
+│ Password: Viewer@123456                                                    │
+│ Username: viewer_user                                                      │
+│ Role:     USER                                                             │
+│ Access:   ✅ View incidents and analytics (read-only)                      │
+│           ❌ Cannot modify anything                                        │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+================================================================================
+                              HOW TO LOGIN
+================================================================================
+
+VIA FRONTEND:
+1. Open http://localhost:3000
+2. Click "Get Started" button
+3. Enter email and password from above
+4. Click "Sign In"
+5. Dashboard will load based on your role
+
+VIA API:
+curl -X POST http://localhost:8080/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username": "admin@camardai.com", "password": "Admin@123456"}'
+
+================================================================================
+                        PERMISSION OVERVIEW
+================================================================================
+
+Feature                    | ADMIN | MANAGER | OPERATOR | VIEWER
+───────────────────────────|-------|---------|----------|───────
+Create/Edit Cameras        |  ✅   |   ✅    |    ❌    |  ❌
+Delete Cameras             |  ✅   |   ✅    |    ❌    |  ❌
+View Incidents             |  ✅   |   ✅    |    ✅    |  ✅
+Acknowledge Incidents      |  ✅   |   ✅    |    ✅    |  ❌
+Create Incidents           |  ✅   |   ✅    |    ✅    |  ❌
+Generate Reports           |  ✅   |   ✅    |    ❌    |  ❌
+View Analytics             |  ✅   |   ✅    |    ✅    |  ✅
+Create Users               |  ✅   |   ❌    |    ❌    |  ❌
+Configure System           |  ✅   |   ❌    |    ❌    |  ❌
+
+================================================================================
+                           QUICK TEST FLOW
+================================================================================
+
+1. LOGIN WITH ADMIN
+   • Test full system access
+   • Create a camera
+   • View all incidents
+   • Generate a report
+
+2. LOGIN WITH MANAGER
+   • Try creating a camera (should work)
+   • Try creating a user (should be denied)
+   • View incidents
+   • Generate reports
+
+3. LOGIN WITH OPERATOR
+   • View incidents (should work)
+   • Try creating a camera (should be denied)
+   • Try creating an incident (should work)
+   • View analytics
+
+4. LOGIN WITH VIEWER
+   • View incidents (read-only)
+   • Try to modify anything (should be denied)
+   • View analytics (limited)
+
+================================================================================
+                            TESTING ENDPOINTS
+================================================================================
+
+For API testing, use these commands:
+
+# Get token
+TOKEN=$(curl -s -X POST http://localhost:8080/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username":"admin@camardai.com","password":"Admin@123456"}' \
+  | jq -r '.token')
+
+# Use token for authenticated requests
+curl http://localhost:8080/api/cameras \
+  -H "Authorization: Bearer $TOKEN"
+
+# Try unauthorized action (should get 403)
+curl -X POST http://localhost:8080/api/users \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"username":"test","email":"test@test.com"}'
+
+================================================================================
+                              KEY FEATURES
+================================================================================
+
+✅ JWT Token-based Authentication
+✅ Role-Based Access Control (RBAC)
+✅ 4 Different User Roles
+✅ Per-Endpoint Permission Checks
+✅ Automatic Token Expiry (1 hour)
+✅ Secure Password Hashing (bcrypt)
+✅ CORS Configuration
+✅ Spring Security Integration
+
+================================================================================
+                          ROLE DESCRIPTIONS
+================================================================================
+
+ADMIN:
+- System administrator
+- Full access to all features
+- Can create and manage other users
+- Configure system settings
+- Recommended for: IT Department Head
+
+MANAGER:
+- Security operations manager
+- Can manage cameras and incidents
+- Generate reports and analytics
+- Cannot create users
+- Recommended for: Security Manager
+
+OPERATOR:
+- Security monitoring staff
+- View and acknowledge incidents
+- Monitor cameras in real-time
+- Cannot create cameras
+- Recommended for: Security Guard/Operator
+
+USER (Viewer):
+- Read-only access
+- View incidents and analytics
+- Cannot perform any modifications
+- Recommended for: Supervisors, Auditors
+
+================================================================================
+                          NEXT STEPS
+================================================================================
+
+1. ✅ Accounts created with different roles
+2. 👉 Login with each account and test permissions
+3. 👉 Try accessing different features
+4. 👉 Generate reports as MANAGER
+5. 👉 Acknowledge incidents as OPERATOR
+6. 👉 View-only as VIEWER
+
+================================================================================
+                         SUPPORT & TROUBLESHOOTING
+================================================================================
+
+ISSUE: Can't login
+SOLUTION: Verify backend is running on port 8080
+         Check email matches exactly (case-sensitive)
+         Verify password is correct
+
+ISSUE: Permission Denied (403)
+SOLUTION: Your role doesn't have access to this feature
+         Try with a higher-level role (e.g., MANAGER or ADMIN)
+
+ISSUE: Token Expired
+SOLUTION: Login again to get a new token
+         Token expires after 1 hour
+
+================================================================================
+
+🎉 TEST ACCOUNTS READY!
+
+Frontend: http://localhost:3000
+Backend:  http://localhost:8080
+API:      http://localhost:8080/api
+
+You can now test CAMARD AI with four different user roles!
+
+================================================================================
+Generated: 2026-09-23 10:40:00
+Status: Ready for Testing ✅
+================================================================================

@@ -1,217 +1,486 @@
 package com.example.camard.AI.controller;
 
-import com.example.camard.AI.dto.IncidentDTO;
+import com.example.camard.AI.dto.ApiResponse;
+import com.example.camard.AI.dto.incident.IncidentCreateRequest;
+import com.example.camard.AI.dto.incident.IncidentResponse;
+import com.example.camard.AI.dto.incident.IncidentStatusUpdateRequest;
 import com.example.camard.AI.entity.Incident;
+import com.example.camard.AI.entity.User;
 import com.example.camard.AI.enums.IncidentStatus;
-import com.example.camard.AI.enums.RiskLevel;
 import com.example.camard.AI.service.IncidentService;
+import com.example.camard.AI.service.UserService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.format.annotation.DateTimeFormat;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
+import java.util.stream.Collectors;
 
+/**
+ * REST Controller for Incident Management
+ * Enforces organization isolation and incident workflow
+ */
+@Slf4j
 @RestController
-@RequestMapping("/api/incidents")
-@CrossOrigin(origins = "*")
+@RequestMapping("/api/v1/incidents")
 @RequiredArgsConstructor
+@CrossOrigin(origins = "*", maxAge = 3600)
 public class IncidentController {
     
     private final IncidentService incidentService;
+    private final UserService userService;
     
+    /**
+     * Create a new incident from AI detection
+     * Requires ADMIN or SECURITY_OFFICER role
+     */
     @PostMapping
-    public ResponseEntity<Map<String, Object>> createIncident(@RequestBody IncidentDTO incidentDTO) {
-        Map<String, Object> response = new HashMap<>();
+    @PreAuthorize("hasAnyRole('ADMIN', 'SECURITY_OFFICER')")
+    public ResponseEntity<ApiResponse<IncidentResponse>> createIncident(
+            @Valid @RequestBody IncidentCreateRequest request) {
+        
+        log.info("Creating incident from detection for camera: {}", request.getCameraId());
+        
         try {
-            Incident incident = incidentService.createIncident(incidentDTO);
-            response.put("success", true);
-            response.put("message", "Incident created successfully");
-            response.put("data", incident);
-            return ResponseEntity.status(HttpStatus.CREATED).body(response);
-        } catch (Exception e) {
-            response.put("success", false);
-            response.put("message", e.getMessage());
-            return ResponseEntity.badRequest().body(response);
+            // Extract user org from JWT
+            Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+            String username = auth.getName();
+            User currentUser = userService.getUserByEmail(username);
+            Long userOrgId = currentUser.getOrganization().getId();
+            
+            // Validate DTO organizationId matches user's org
+            if (request.getOrganizationId() != null && !request.getOrganizationId().equals(userOrgId)) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                        .body(new ApiResponse<>(
+                                "Forbidden: incident organization does not match user organization",
+                                null,
+                                false,
+                                403
+                        ));
+            }
+            
+            // Ensure organizationId is set correctly
+            request.setOrganizationId(userOrgId);
+            
+            Incident incident = incidentService.createIncident(request);
+            IncidentResponse response = mapIncidentToResponse(incident);
+            
+            return ResponseEntity.status(HttpStatus.CREATED)
+                    .body(new ApiResponse<>(
+                            "Incident created successfully",
+                            response,
+                            true,
+                            201
+                    ));
+        } catch (RuntimeException e) {
+            log.error("Error creating incident: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new ApiResponse<>(
+                            "Failed to create incident: " + e.getMessage(),
+                            null,
+                            false,
+                            400
+                    ));
         }
     }
     
-    @GetMapping
-    public ResponseEntity<Map<String, Object>> getAllIncidents() {
-        Map<String, Object> response = new HashMap<>();
-        try {
-            List<Incident> incidents = incidentService.getAllIncidents();
-            response.put("success", true);
-            response.put("data", incidents);
-            response.put("total", incidents.size());
-            return ResponseEntity.ok(response);
-        } catch (Exception e) {
-            response.put("success", false);
-            response.put("message", e.getMessage());
-            return ResponseEntity.badRequest().body(response);
-        }
-    }
-    
+    /**
+     * Get incident by ID
+     */
     @GetMapping("/{id}")
-    public ResponseEntity<Map<String, Object>> getIncidentById(@PathVariable Long id) {
-        Map<String, Object> response = new HashMap<>();
+    @PreAuthorize("hasAnyRole('ADMIN', 'SECURITY_OFFICER', 'MANAGER', 'OPERATOR', 'VIEWER')")
+    public ResponseEntity<ApiResponse<IncidentResponse>> getIncidentById(@PathVariable Long id) {
+        
+        log.info("Fetching incident: {}", id);
+        
         try {
             Incident incident = incidentService.getIncidentById(id);
-            response.put("success", true);
-            response.put("data", incident);
-            return ResponseEntity.ok(response);
-        } catch (Exception e) {
-            response.put("success", false);
-            response.put("message", e.getMessage());
-            return ResponseEntity.badRequest().body(response);
+            IncidentResponse response = mapIncidentToResponse(incident);
+            
+            return ResponseEntity.ok(new ApiResponse<>(
+                    "Incident retrieved successfully",
+                    response,
+                    true,
+                    200
+            ));
+        } catch (RuntimeException e) {
+            log.error("Incident not found: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(new ApiResponse<>(
+                            "Incident not found",
+                            null,
+                            false,
+                            404
+                    ));
         }
     }
     
-    @GetMapping("/status/{status}")
-    public ResponseEntity<Map<String, Object>> getIncidentsByStatus(@PathVariable IncidentStatus status) {
-        Map<String, Object> response = new HashMap<>();
+    /**
+     * Get all incidents for an organization
+     */
+    @GetMapping("/organization/{organizationId}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SECURITY_OFFICER', 'MANAGER', 'OPERATOR', 'VIEWER')")
+    public ResponseEntity<ApiResponse<List<IncidentResponse>>> getIncidentsByOrganization(
+            @PathVariable Long organizationId,
+            @RequestParam(required = false) IncidentStatus status) {
+        
+        log.info("Fetching incidents for organization: {}, status: {}", organizationId, status);
+        
         try {
-            List<Incident> incidents = incidentService.getIncidentsByStatus(status);
-            response.put("success", true);
-            response.put("data", incidents);
-            return ResponseEntity.ok(response);
+            // Extract user org from JWT
+            Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+            String username = auth.getName();
+            User currentUser = userService.getUserByEmail(username);
+            Long userOrgId = currentUser.getOrganization().getId();
+            
+            // Validate org access (must be own org or ADMIN)
+            if (!organizationId.equals(userOrgId)) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                        .body(new ApiResponse<>(
+                                "Forbidden: access denied to organization",
+                                null,
+                                false,
+                                403
+                        ));
+            }
+            
+            List<Incident> incidents;
+            if (status != null) {
+                incidents = incidentService.getIncidentsByOrganizationAndStatus(organizationId, status);
+            } else {
+                incidents = incidentService.getIncidentsByOrganization(organizationId);
+            }
+            
+            List<IncidentResponse> response = incidents.stream()
+                    .map(this::mapIncidentToResponse)
+                    .collect(Collectors.toList());
+            
+            return ResponseEntity.ok(new ApiResponse<>(
+                    "Incidents retrieved successfully",
+                    response,
+                    true,
+                    200
+            ));
         } catch (Exception e) {
-            response.put("success", false);
-            response.put("message", e.getMessage());
-            return ResponseEntity.badRequest().body(response);
+            log.error("Error fetching incidents: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new ApiResponse<>(
+                            "Failed to fetch incidents",
+                            null,
+                            false,
+                            500
+                    ));
         }
     }
     
-    @GetMapping("/risk/{riskLevel}")
-    public ResponseEntity<Map<String, Object>> getIncidentsByRiskLevel(@PathVariable RiskLevel riskLevel) {
-        Map<String, Object> response = new HashMap<>();
-        try {
-            List<Incident> incidents = incidentService.getIncidentsByRiskLevel(riskLevel);
-            response.put("success", true);
-            response.put("data", incidents);
-            return ResponseEntity.ok(response);
-        } catch (Exception e) {
-            response.put("success", false);
-            response.put("message", e.getMessage());
-            return ResponseEntity.badRequest().body(response);
-        }
-    }
-    
+    /**
+     * Get incidents by camera
+     */
     @GetMapping("/camera/{cameraId}")
-    public ResponseEntity<Map<String, Object>> getIncidentsByCameraId(@PathVariable Long cameraId) {
-        Map<String, Object> response = new HashMap<>();
+    @PreAuthorize("hasAnyRole('ADMIN', 'SECURITY_OFFICER', 'MANAGER', 'OPERATOR', 'VIEWER')")
+    public ResponseEntity<ApiResponse<List<IncidentResponse>>> getIncidentsByCamera(@PathVariable Long cameraId) {
+        
+        log.info("Fetching incidents for camera: {}", cameraId);
+        
         try {
-            List<Incident> incidents = incidentService.getIncidentsByCameraId(cameraId);
-            response.put("success", true);
-            response.put("data", incidents);
-            return ResponseEntity.ok(response);
+            List<Incident> incidents = incidentService.getIncidentsByCamera(cameraId);
+            List<IncidentResponse> response = incidents.stream()
+                    .map(this::mapIncidentToResponse)
+                    .collect(Collectors.toList());
+            
+            return ResponseEntity.ok(new ApiResponse<>(
+                    "Incidents retrieved successfully",
+                    response,
+                    true,
+                    200
+            ));
         } catch (Exception e) {
-            response.put("success", false);
-            response.put("message", e.getMessage());
-            return ResponseEntity.badRequest().body(response);
+            log.error("Error fetching incidents: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new ApiResponse<>(
+                            "Failed to fetch incidents",
+                            null,
+                            false,
+                            500
+                    ));
         }
     }
     
-    @GetMapping("/date-range")
-    public ResponseEntity<Map<String, Object>> getIncidentsByDateRange(
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endDate) {
-        Map<String, Object> response = new HashMap<>();
+    /**
+     * Get unresolved incidents for organization
+     */
+    @GetMapping("/organization/{organizationId}/unresolved")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SECURITY_OFFICER', 'MANAGER')")
+    public ResponseEntity<ApiResponse<List<IncidentResponse>>> getUnresolvedIncidents(
+            @PathVariable Long organizationId) {
+        
+        log.info("Fetching unresolved incidents for organization: {}", organizationId);
+        
         try {
-            List<Incident> incidents = incidentService.getIncidentsByDateRange(startDate, endDate);
-            response.put("success", true);
-            response.put("data", incidents);
-            return ResponseEntity.ok(response);
+            List<Incident> incidents = incidentService.getUnresolvedIncidents(organizationId);
+            List<IncidentResponse> response = incidents.stream()
+                    .map(this::mapIncidentToResponse)
+                    .collect(Collectors.toList());
+            
+            return ResponseEntity.ok(new ApiResponse<>(
+                    "Unresolved incidents retrieved successfully",
+                    response,
+                    true,
+                    200
+            ));
         } catch (Exception e) {
-            response.put("success", false);
-            response.put("message", e.getMessage());
-            return ResponseEntity.badRequest().body(response);
+            log.error("Error fetching unresolved incidents: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new ApiResponse<>(
+                            "Failed to fetch incidents",
+                            null,
+                            false,
+                            500
+                    ));
         }
     }
     
-    @PutMapping("/{id}")
-    public ResponseEntity<Map<String, Object>> updateIncident(@PathVariable Long id,
-                                                              @RequestBody IncidentDTO incidentDTO) {
-        Map<String, Object> response = new HashMap<>();
+    /**
+     * Update incident status
+     * Supports: NEW -> ACKNOWLEDGED -> INVESTIGATING -> RESOLVED
+     */
+    @PutMapping("/{id}/status")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SECURITY_OFFICER', 'MANAGER', 'OPERATOR')")
+    public ResponseEntity<ApiResponse<IncidentResponse>> updateIncidentStatus(
+            @PathVariable Long id,
+            @Valid @RequestBody IncidentStatusUpdateRequest request) {
+        
+        log.info("Updating incident {} status to {}", id, request.getStatus());
+        
         try {
-            Incident incident = incidentService.updateIncident(id, incidentDTO);
-            response.put("success", true);
-            response.put("message", "Incident updated successfully");
-            response.put("data", incident);
-            return ResponseEntity.ok(response);
-        } catch (Exception e) {
-            response.put("success", false);
-            response.put("message", e.getMessage());
-            return ResponseEntity.badRequest().body(response);
+            Incident incident = incidentService.updateIncidentStatus(id, request);
+            IncidentResponse response = mapIncidentToResponse(incident);
+            
+            return ResponseEntity.ok(new ApiResponse<>(
+                    "Incident status updated successfully",
+                    response,
+                    true,
+                    200
+            ));
+        } catch (RuntimeException e) {
+            log.error("Error updating incident status: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new ApiResponse<>(
+                            "Failed to update incident status: " + e.getMessage(),
+                            null,
+                            false,
+                            400
+                    ));
         }
     }
     
-    @PutMapping("/{id}/acknowledge")
-    public ResponseEntity<Map<String, Object>> acknowledgeIncident(@PathVariable Long id,
-                                                                   @RequestParam String userName) {
-        Map<String, Object> response = new HashMap<>();
+    /**
+     * Acknowledge incident (NEW -> ACKNOWLEDGED)
+     */
+    @PostMapping("/{id}/acknowledge")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SECURITY_OFFICER', 'MANAGER', 'OPERATOR')")
+    public ResponseEntity<ApiResponse<IncidentResponse>> acknowledgeIncident(
+            @PathVariable Long id,
+            @RequestParam(required = false) String notes) {
+        
+        log.info("Acknowledging incident: {}", id);
+        
         try {
-            Incident incident = incidentService.acknowledgeIncident(id, userName);
-            response.put("success", true);
-            response.put("message", "Incident acknowledged successfully");
-            response.put("data", incident);
-            return ResponseEntity.ok(response);
-        } catch (Exception e) {
-            response.put("success", false);
-            response.put("message", e.getMessage());
-            return ResponseEntity.badRequest().body(response);
+            // Extract user from JWT
+            Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+            String username = auth.getName();
+            User currentUser = userService.getUserByEmail(username);
+            Long userOrgId = currentUser.getOrganization().getId();
+            
+            // Validate org boundary
+            Incident incident = incidentService.getIncidentByIdAndOrganization(id, userOrgId);
+            
+            // Call updated service with userName
+            incident = incidentService.acknowledgeIncident(id, username, notes);
+            IncidentResponse response = mapIncidentToResponse(incident);
+            
+            return ResponseEntity.ok(new ApiResponse<>(
+                    "Incident acknowledged",
+                    response,
+                    true,
+                    200
+            ));
+        } catch (RuntimeException e) {
+            log.error("Error acknowledging incident: {}", e.getMessage());
+            if (e.getMessage().contains("access denied")) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                        .body(new ApiResponse<>(
+                                "Forbidden: incident belongs to a different organization",
+                                null,
+                                false,
+                                403
+                        ));
+            }
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new ApiResponse<>(
+                            "Failed to acknowledge incident: " + e.getMessage(),
+                            null,
+                            false,
+                            400
+                    ));
         }
     }
     
-    @PutMapping("/{id}/resolve")
-    public ResponseEntity<Map<String, Object>> resolveIncident(@PathVariable Long id,
-                                                               @RequestParam String userName,
-                                                               @RequestParam(required = false) String notes) {
-        Map<String, Object> response = new HashMap<>();
+    /**
+     * Start investigation (ACKNOWLEDGED -> INVESTIGATING, assign to user)
+     */
+    @PostMapping("/{id}/start-investigation")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SECURITY_OFFICER', 'MANAGER')")
+    public ResponseEntity<ApiResponse<IncidentResponse>> startInvestigation(
+            @PathVariable Long id,
+            @RequestParam Long userId,
+            @RequestParam(required = false) String notes) {
+        
+        log.info("Starting investigation for incident: {}, assigned to user: {}", id, userId);
+        
         try {
-            Incident incident = incidentService.resolveIncident(id, userName, notes);
-            response.put("success", true);
-            response.put("message", "Incident resolved successfully");
-            response.put("data", incident);
-            return ResponseEntity.ok(response);
-        } catch (Exception e) {
-            response.put("success", false);
-            response.put("message", e.getMessage());
-            return ResponseEntity.badRequest().body(response);
+            Incident incident = incidentService.startInvestigation(id, userId, notes);
+            IncidentResponse response = mapIncidentToResponse(incident);
+            
+            return ResponseEntity.ok(new ApiResponse<>(
+                    "Investigation started",
+                    response,
+                    true,
+                    200
+            ));
+        } catch (RuntimeException e) {
+            log.error("Error starting investigation: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new ApiResponse<>(
+                            "Failed to start investigation: " + e.getMessage(),
+                            null,
+                            false,
+                            400
+                    ));
         }
     }
     
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Map<String, Object>> deleteIncident(@PathVariable Long id) {
-        Map<String, Object> response = new HashMap<>();
+    /**
+     * Resolve incident (INVESTIGATING -> RESOLVED)
+     */
+    @PostMapping("/{id}/resolve")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SECURITY_OFFICER', 'MANAGER')")
+    public ResponseEntity<ApiResponse<IncidentResponse>> resolveIncident(
+            @PathVariable Long id,
+            @RequestParam(required = false) String resolutionNotes) {
+        
+        log.info("Resolving incident: {}", id);
+        
         try {
-            incidentService.deleteIncident(id);
-            response.put("success", true);
-            response.put("message", "Incident deleted successfully");
-            return ResponseEntity.ok(response);
-        } catch (Exception e) {
-            response.put("success", false);
-            response.put("message", e.getMessage());
-            return ResponseEntity.badRequest().body(response);
+            // Extract user from JWT
+            Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+            String username = auth.getName();
+            User currentUser = userService.getUserByEmail(username);
+            Long userOrgId = currentUser.getOrganization().getId();
+            
+            // Validate org boundary
+            Incident incident = incidentService.getIncidentByIdAndOrganization(id, userOrgId);
+            
+            // Call updated service with userName
+            incident = incidentService.resolveIncident(id, username, resolutionNotes);
+            IncidentResponse response = mapIncidentToResponse(incident);
+            
+            return ResponseEntity.ok(new ApiResponse<>(
+                    "Incident resolved",
+                    response,
+                    true,
+                    200
+            ));
+        } catch (RuntimeException e) {
+            log.error("Error resolving incident: {}", e.getMessage());
+            if (e.getMessage().contains("access denied")) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                        .body(new ApiResponse<>(
+                                "Forbidden: incident belongs to a different organization",
+                                null,
+                                false,
+                                403
+                        ));
+            }
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new ApiResponse<>(
+                            "Failed to resolve incident: " + e.getMessage(),
+                            null,
+                            false,
+                            400
+                    ));
         }
     }
     
-    @GetMapping("/stats")
-    public ResponseEntity<Map<String, Object>> getIncidentStats() {
-        Map<String, Object> response = new HashMap<>();
+    /**
+     * Assign incident to user
+     */
+    @PostMapping("/{id}/assign")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SECURITY_OFFICER', 'MANAGER')")
+    public ResponseEntity<ApiResponse<IncidentResponse>> assignIncident(
+            @PathVariable Long id,
+            @RequestParam Long userId) {
+        
+        log.info("Assigning incident: {} to user: {}", id, userId);
+        
         try {
-            Map<String, Long> stats = incidentService.getIncidentStats();
-            response.put("success", true);
-            response.put("data", stats);
-            return ResponseEntity.ok(response);
-        } catch (Exception e) {
-            response.put("success", false);
-            response.put("message", e.getMessage());
-            return ResponseEntity.badRequest().body(response);
+            Incident incident = incidentService.assignIncident(id, userId);
+            IncidentResponse response = mapIncidentToResponse(incident);
+            
+            return ResponseEntity.ok(new ApiResponse<>(
+                    "Incident assigned successfully",
+                    response,
+                    true,
+                    200
+            ));
+        } catch (RuntimeException e) {
+            log.error("Error assigning incident: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new ApiResponse<>(
+                            "Failed to assign incident: " + e.getMessage(),
+                            null,
+                            false,
+                            400
+                    ));
         }
+    }
+    
+    /**
+     * Helper to convert Incident to Response DTO
+     */
+    private IncidentResponse mapIncidentToResponse(Incident incident) {
+        return IncidentResponse.builder()
+                .id(incident.getId())
+                .cameraId(incident.getCamera().getId())
+                .cameraName(incident.getCamera().getCameraName())
+                .organizationId(incident.getOrganization().getId())
+                .incidentType(incident.getIncidentType())
+                .detectedObject(incident.getDetectedObject())
+                .riskLevel(incident.getRiskLevel())
+                .severity(incident.getSeverity())
+                .riskScore(incident.getRiskScore())
+                .confidence(incident.getConfidence())
+                .description(incident.getDescription())
+                .status(incident.getStatus())
+                .imageUrl(incident.getImageUrl())
+                .videoUrl(incident.getVideoUrl())
+                .detectedAt(incident.getDetectedAt())
+                .acknowledgedAt(incident.getAcknowledgedAt())
+                .resolvedAt(incident.getResolvedAt())
+                .assignedUserId(incident.getAssignedUser() != null ? incident.getAssignedUser().getId() : null)
+                .assignedUserName(incident.getAssignedUser() != null ? incident.getAssignedUser().getUsername() : null)
+                .notes(incident.getNotes())
+                .llmSummary(incident.getLlmSummary())
+                .createdAt(incident.getCreatedAt())
+                .updatedAt(incident.getUpdatedAt())
+                .build();
     }
 }

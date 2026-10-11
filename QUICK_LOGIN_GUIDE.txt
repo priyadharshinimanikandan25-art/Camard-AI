@@ -1,0 +1,244 @@
+================================================================================
+            CAMARD AI - REAL EMAIL LOGIN/SIGNUP GUIDE
+================================================================================
+
+🎯 YOUR OPTIONS
+
+================================================================================
+OPTION 1: USE EXISTING TEST ACCOUNTS (QUICK)
+================================================================================
+
+Dashboard: http://localhost:3000
+
+ADMIN ACCOUNT:
+├─ Email: admin@camardai.com
+├─ Password: Admin@123
+└─ Role: Full Admin Access
+
+PRIYA'S ACCOUNT:
+├─ Email: priyadharshinimanikandan25@gmail.com
+├─ Password: Priy@123
+└─ Role: Manager Access
+
+Steps:
+1. Open http://localhost:3000
+2. Click "Login"
+3. Enter email & password from above
+4. Click "Sign In"
+5. You're in the dashboard! ✓
+
+================================================================================
+OPTION 2: CREATE YOUR OWN ACCOUNT (RECOMMENDED)
+================================================================================
+
+Steps:
+1. Open http://localhost:3000
+2. Click "Create Account" / "Sign Up"
+3. Fill the form:
+   ├─ Full Name: Your Name
+   ├─ Email: your-real-email@gmail.com
+   ├─ Phone: Your Phone Number
+   ├─ Organization: Your Company Name
+   ├─ Department: Your Department
+   └─ Password: Strong password (min 8 chars)
+4. Click "Sign Up"
+5. You'll see success message
+6. Go back and Login with your new email & password
+7. Dashboard loads! ✓
+
+================================================================================
+HOW IT WORKS
+================================================================================
+
+REGISTRATION:
+└─ Email + Password stored in backend database
+└─ Validates email format
+└─ Creates user account
+└─ Account ready to use immediately
+
+LOGIN:
+└─ Frontend sends email & password to backend
+└─ Backend validates credentials
+└─ Returns JWT token if successful
+└─ Frontend stores token in localStorage
+└─ Authenticated API requests use this token
+
+AUTHENTICATION:
+└─ All API calls require valid JWT token
+└─ Backend validates token on every request
+└─ Protects sensitive data & endpoints
+└─ Automatically logout if token expires
+
+================================================================================
+WHAT YOU CAN DO AFTER LOGIN
+================================================================================
+
+✓ View Dashboard
+✓ Add Cameras
+✓ Monitor Real-Time Feeds
+✓ View Incidents & Alerts
+✓ Check Analytics
+✓ Manage Users (Admin only)
+✓ Generate Reports
+✓ Configure Settings
+
+================================================================================
+EMAIL VERIFICATION (OPTIONAL)
+================================================================================
+
+Current System: Immediate account creation (no email verification)
+
+Future Enhancement: Add email verification
+├─ Setup Gmail SMTP
+├─ Send verification link to email
+├─ User clicks link to activate
+├─ Account becomes active
+
+See: REAL_EMAIL_AUTH_SETUP.md for detailed implementation
+
+================================================================================
+API ENDPOINTS FOR TESTING
+================================================================================
+
+LOGIN ENDPOINT:
+POST http://localhost:8080/api/auth/login
+
+Body:
+{
+  "email": "admin@camardai.com",
+  "password": "Admin@123"
+}
+
+Response:
+{
+  "success": true,
+  "message": "Login successful",
+  "data": {
+    "token": "jwt-token-xxx",
+    "tokenType": "Bearer",
+    "userId": 1,
+    "email": "admin@camardai.com",
+    "fullName": "Admin User",
+    "role": "ADMIN"
+  }
+}
+
+---
+
+REGISTER ENDPOINT:
+POST http://localhost:8080/api/auth/register
+
+Body:
+{
+  "fullName": "New User",
+  "email": "newuser@gmail.com",
+  "phoneNumber": "9876543210",
+  "organizationName": "My Company",
+  "department": "IT",
+  "password": "Password@123",
+  "role": "OPERATOR"
+}
+
+Response:
+{
+  "success": true,
+  "message": "Registration successful"
+}
+
+================================================================================
+TESTING WITH POSTMAN
+================================================================================
+
+1. Open Postman
+2. Create new request
+3. Method: POST
+4. URL: http://localhost:8080/api/auth/login
+5. Header:
+   ├─ Content-Type: application/json
+6. Body (raw JSON):
+   {
+     "email": "admin@camardai.com",
+     "password": "Admin@123"
+   }
+7. Click Send
+8. You'll get JWT token in response ✓
+
+================================================================================
+TROUBLESHOOTING
+================================================================================
+
+Q: "Email not registered. Please create an account."
+A: Account doesn't exist. Go to signup and create new account.
+
+Q: "Invalid password"
+A: Check caps lock, verify password is correct.
+
+Q: "Account is inactive"
+A: Contact admin to activate account.
+
+Q: "Email already exists"
+A: Email already registered. Use different email or login instead.
+
+Q: Login page keeps redirecting
+A: Token might be expired. Clear browser cache and login again.
+
+Q: Can't create account with my email
+A: Email validation failed. Check format (user@domain.com)
+
+================================================================================
+SECURITY FEATURES
+================================================================================
+
+✓ Passwords NOT stored in plain text
+✓ JWT tokens expire after configured time
+✓ HTTPS/TLS encryption available
+✓ CORS protection enabled
+✓ SQL injection protection via ORM
+✓ Spring Security framework
+✓ Role-based access control (RBAC)
+
+================================================================================
+ACCOUNT ROLES
+================================================================================
+
+ADMIN:
+└─ Full system access
+└─ Create/delete users
+└─ Configure system settings
+└─ View all data
+
+MANAGER:
+└─ Create cameras
+└─ View incidents
+└─ Generate reports
+└─ Limited user management
+
+OPERATOR:
+└─ View assigned cameras
+└─ Acknowledge incidents
+└─ No configuration access
+└─ View-only analytics
+
+================================================================================
+PASSWORDS MUST HAVE
+================================================================================
+
+✓ At least 8 characters
+✓ At least 1 uppercase letter (A-Z)
+✓ At least 1 lowercase letter (a-z)
+✓ At least 1 number (0-9)
+✓ At least 1 special character (!@#$%^&*)
+
+Example: Admin@123
+
+================================================================================
+READY TO USE!
+================================================================================
+
+Frontend: http://localhost:3000
+Backend: http://localhost:8080
+API: http://localhost:8080/api
+
+Choose Option 1 or 2 above and start using CAMARD AI! 🚀
+
+================================================================================
