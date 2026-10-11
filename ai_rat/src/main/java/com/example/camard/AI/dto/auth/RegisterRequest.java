@@ -42,4 +42,6 @@ public class RegisterRequest {
 
     @Size(max = 100, message = "Department must not exceed 100 characters")
     private String department;
+
+    private String role;
 }

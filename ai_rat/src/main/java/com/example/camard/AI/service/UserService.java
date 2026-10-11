@@ -79,7 +79,16 @@ public class UserService {
             log.info("New organization created: {}", organization.getId());
         }
 
-        // Create new user with VIEWER role by default (not ADMIN)
+        // Create new user with role from request or default to VIEWER
+        Role userRole = Role.VIEWER; // default
+        try {
+            if (request.getRole() != null && !request.getRole().isBlank()) {
+                userRole = Role.valueOf(request.getRole().toUpperCase());
+            }
+        } catch (IllegalArgumentException e) {
+            log.warn("Invalid role provided: {}, defaulting to VIEWER", request.getRole());
+        }
+
         User user = User.builder()
                 .fullName(request.getFullName())
                 .email(request.getEmail())
@@ -87,7 +96,7 @@ public class UserService {
                 .phoneNumber(request.getPhoneNumber())
                 .department(request.getDepartment())
                 .organization(organization)
-                .role(Role.VIEWER) // Safe default - admins must be assigned by existing admin
+                .role(userRole)
                 .status(UserStatus.ACTIVE)
                 .build();
 
