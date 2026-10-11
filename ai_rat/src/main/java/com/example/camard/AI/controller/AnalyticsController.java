@@ -1,118 +1,254 @@
 package com.example.camard.AI.controller;
 
-import com.example.camard.AI.entity.Analytics;
+import com.example.camard.AI.dto.ApiResponse;
+import com.example.camard.AI.dto.analytics.*;
 import com.example.camard.AI.service.AnalyticsService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.LocalDate;
-import java.util.HashMap;
+import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Map;
 
+/**
+ * REST Controller for analytics endpoints
+ * Provides organization-scoped analytics data including trends, metrics, and status
+ */
+@Slf4j
 @RestController
-@RequestMapping("/api/analytics")
-@CrossOrigin(origins = "*")
+@RequestMapping("/api/v1/analytics")
 @RequiredArgsConstructor
+@CrossOrigin(origins = "*", maxAge = 3600)
 public class AnalyticsController {
-    
+
     private final AnalyticsService analyticsService;
-    
-    @PostMapping("/generate/{date}")
-    public ResponseEntity<Map<String, Object>> generateAnalytics(
-            @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
-        Map<String, Object> response = new HashMap<>();
+
+    /**
+     * Get incident trends over time
+     * Supports grouping by DAY, WEEK, or MONTH
+     *
+     * @param organizationId organization ID (required)
+     * @param startDate start of date range (optional, defaults to 30 days ago)
+     * @param endDate end of date range (optional, defaults to now)
+     * @param groupBy grouping period: DAY, WEEK, or MONTH (optional, defaults to DAY)
+     * @return list of incident trends
+     */
+    @GetMapping("/trends")
+    @PreAuthorize("hasAnyRole('VIEWER','ANALYST','MANAGER','ADMIN')")
+    public ResponseEntity<ApiResponse<List<IncidentTrendDTO>>> getIncidentTrends(
+            @RequestParam Long organizationId,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endDate,
+            @RequestParam(required = false, defaultValue = "DAY") String groupBy) {
+
+        log.info("Fetching incident trends for organization: {}, groupBy: {}", organizationId, groupBy);
+
         try {
-            Analytics analytics = analyticsService.generateDailyAnalytics(date);
-            response.put("success", true);
-            response.put("message", "Analytics generated successfully");
-            response.put("data", analytics);
-            return ResponseEntity.ok(response);
+            List<IncidentTrendDTO> trends = analyticsService.getIncidentTrends(organizationId, startDate, endDate, groupBy);
+            return ResponseEntity.ok(new ApiResponse<>(
+                    "Incident trends retrieved successfully",
+                    trends,
+                    true,
+                    200
+            ));
         } catch (Exception e) {
-            response.put("success", false);
-            response.put("message", e.getMessage());
-            return ResponseEntity.badRequest().body(response);
+            log.error("Error fetching incident trends: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new ApiResponse<>(
+                            "Error fetching incident trends: " + e.getMessage(),
+                            null,
+                            false,
+                            400
+                    ));
         }
     }
-    
-    @GetMapping("/{date}")
-    public ResponseEntity<Map<String, Object>> getAnalyticsByDate(
-            @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
-        Map<String, Object> response = new HashMap<>();
+
+    /**
+     * Get crowd metrics (max, min, average crowd counts)
+     *
+     * @param organizationId organization ID (required)
+     * @param startDate start of date range (optional, defaults to 30 days ago)
+     * @param endDate end of date range (optional, defaults to now)
+     * @return crowd metrics
+     */
+    @GetMapping("/crowd-metrics")
+    @PreAuthorize("hasAnyRole('VIEWER','ANALYST','MANAGER','ADMIN')")
+    public ResponseEntity<ApiResponse<CrowdMetricsDTO>> getCrowdMetrics(
+            @RequestParam Long organizationId,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endDate) {
+
+        log.info("Fetching crowd metrics for organization: {}", organizationId);
+
         try {
-            Analytics analytics = analyticsService.getAnalyticsByDate(date);
-            response.put("success", true);
-            response.put("data", analytics);
-            return ResponseEntity.ok(response);
+            CrowdMetricsDTO metrics = analyticsService.getCrowdMetrics(organizationId, startDate, endDate);
+            return ResponseEntity.ok(new ApiResponse<>(
+                    "Crowd metrics retrieved successfully",
+                    metrics,
+                    true,
+                    200
+            ));
         } catch (Exception e) {
-            response.put("success", false);
-            response.put("message", e.getMessage());
-            return ResponseEntity.badRequest().body(response);
+            log.error("Error fetching crowd metrics: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new ApiResponse<>(
+                            "Error fetching crowd metrics: " + e.getMessage(),
+                            null,
+                            false,
+                            400
+                    ));
         }
     }
-    
-    @GetMapping("/date-range")
-    public ResponseEntity<Map<String, Object>> getAnalyticsByDateRange(
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
-        Map<String, Object> response = new HashMap<>();
+
+    /**
+     * Get camera status and incident statistics
+     *
+     * @param organizationId organization ID (required)
+     * @param startDate start of date range (optional, defaults to 30 days ago)
+     * @param endDate end of date range (optional, defaults to now)
+     * @return list of camera status objects
+     */
+    @GetMapping("/camera-status")
+    @PreAuthorize("hasAnyRole('VIEWER','ANALYST','MANAGER','ADMIN')")
+    public ResponseEntity<ApiResponse<List<CameraStatusDTO>>> getCameraStatus(
+            @RequestParam Long organizationId,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endDate) {
+
+        log.info("Fetching camera status for organization: {}", organizationId);
+
         try {
-            List<Analytics> analytics = analyticsService.getAnalyticsByDateRange(startDate, endDate);
-            response.put("success", true);
-            response.put("data", analytics);
-            return ResponseEntity.ok(response);
+            List<CameraStatusDTO> cameras = analyticsService.getCameraStatus(organizationId, startDate, endDate);
+            return ResponseEntity.ok(new ApiResponse<>(
+                    "Camera status retrieved successfully",
+                    cameras,
+                    true,
+                    200
+            ));
         } catch (Exception e) {
-            response.put("success", false);
-            response.put("message", e.getMessage());
-            return ResponseEntity.badRequest().body(response);
+            log.error("Error fetching camera status: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new ApiResponse<>(
+                            "Error fetching camera status: " + e.getMessage(),
+                            null,
+                            false,
+                            400
+                    ));
         }
     }
-    
-    @GetMapping("/last-30-days")
-    public ResponseEntity<Map<String, Object>> getLast30DaysAnalytics() {
-        Map<String, Object> response = new HashMap<>();
+
+    /**
+     * Get severity breakdown (counts of HIGH, MEDIUM, LOW incidents)
+     *
+     * @param organizationId organization ID (required)
+     * @param startDate start of date range (optional, defaults to 30 days ago)
+     * @param endDate end of date range (optional, defaults to now)
+     * @return severity breakdown
+     */
+    @GetMapping("/severity-breakdown")
+    @PreAuthorize("hasAnyRole('VIEWER','ANALYST','MANAGER','ADMIN')")
+    public ResponseEntity<ApiResponse<SeverityBreakdownDTO>> getSeverityBreakdown(
+            @RequestParam Long organizationId,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endDate) {
+
+        log.info("Fetching severity breakdown for organization: {}", organizationId);
+
         try {
-            List<Analytics> analytics = analyticsService.getLast30DaysAnalytics();
-            response.put("success", true);
-            response.put("data", analytics);
-            return ResponseEntity.ok(response);
+            SeverityBreakdownDTO breakdown = analyticsService.getSeverityBreakdown(organizationId, startDate, endDate);
+            return ResponseEntity.ok(new ApiResponse<>(
+                    "Severity breakdown retrieved successfully",
+                    breakdown,
+                    true,
+                    200
+            ));
         } catch (Exception e) {
-            response.put("success", false);
-            response.put("message", e.getMessage());
-            return ResponseEntity.badRequest().body(response);
+            log.error("Error fetching severity breakdown: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new ApiResponse<>(
+                            "Error fetching severity breakdown: " + e.getMessage(),
+                            null,
+                            false,
+                            400
+                    ));
         }
     }
-    
-    @GetMapping("/dashboard")
-    public ResponseEntity<Map<String, Object>> getDashboardAnalytics() {
-        Map<String, Object> response = new HashMap<>();
+
+    /**
+     * Get detection accuracy metrics
+     *
+     * @param organizationId organization ID (required)
+     * @param startDate start of date range (optional, defaults to 30 days ago)
+     * @param endDate end of date range (optional, defaults to now)
+     * @return detection accuracy metrics
+     */
+    @GetMapping("/accuracy")
+    @PreAuthorize("hasAnyRole('VIEWER','ANALYST','MANAGER','ADMIN')")
+    public ResponseEntity<ApiResponse<DetectionAccuracyDTO>> getDetectionAccuracy(
+            @RequestParam Long organizationId,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endDate) {
+
+        log.info("Fetching detection accuracy for organization: {}", organizationId);
+
         try {
-            Map<String, Object> analytics = analyticsService.getDashboardAnalytics();
-            response.put("success", true);
-            response.put("data", analytics);
-            return ResponseEntity.ok(response);
+            DetectionAccuracyDTO accuracy = analyticsService.getDetectionAccuracy(organizationId, startDate, endDate);
+            return ResponseEntity.ok(new ApiResponse<>(
+                    "Detection accuracy retrieved successfully",
+                    accuracy,
+                    true,
+                    200
+            ));
         } catch (Exception e) {
-            response.put("success", false);
-            response.put("message", e.getMessage());
-            return ResponseEntity.badRequest().body(response);
+            log.error("Error fetching detection accuracy: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new ApiResponse<>(
+                            "Error fetching detection accuracy: " + e.getMessage(),
+                            null,
+                            false,
+                            400
+                    ));
         }
     }
-    
-    @GetMapping("/chart-data")
-    public ResponseEntity<Map<String, Object>> getChartData(
-            @RequestParam(defaultValue = "7") int days) {
-        Map<String, Object> response = new HashMap<>();
+
+    /**
+     * Get organization-wide summary metrics
+     *
+     * @param organizationId organization ID (required)
+     * @param startDate start of date range (optional, defaults to 30 days ago)
+     * @param endDate end of date range (optional, defaults to now)
+     * @return organization metrics
+     */
+    @GetMapping("/summary")
+    @PreAuthorize("hasAnyRole('VIEWER','ANALYST','MANAGER','ADMIN')")
+    public ResponseEntity<ApiResponse<OrganizationMetricsDTO>> getOrganizationMetrics(
+            @RequestParam Long organizationId,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endDate) {
+
+        log.info("Fetching organization metrics for organization: {}", organizationId);
+
         try {
-            Map<String, List<Object>> chartData = analyticsService.getChartData(days);
-            response.put("success", true);
-            response.put("data", chartData);
-            return ResponseEntity.ok(response);
+            OrganizationMetricsDTO metrics = analyticsService.getOrganizationMetrics(organizationId, startDate, endDate);
+            return ResponseEntity.ok(new ApiResponse<>(
+                    "Organization metrics retrieved successfully",
+                    metrics,
+                    true,
+                    200
+            ));
         } catch (Exception e) {
-            response.put("success", false);
-            response.put("message", e.getMessage());
-            return ResponseEntity.badRequest().body(response);
+            log.error("Error fetching organization metrics: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new ApiResponse<>(
+                            "Error fetching organization metrics: " + e.getMessage(),
+                            null,
+                            false,
+                            400
+                    ));
         }
     }
 }
