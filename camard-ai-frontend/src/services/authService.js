@@ -8,14 +8,17 @@ import apiClient from './api'
 /**
  * Register a new user
  */
-export const register = async (fullName, email, password, phoneNumber, role) => {
+export const register = async (fullName, email, password, phoneNumber, role, organizationName, department) => {
   try {
     const response = await apiClient.post('/auth/register', {
       fullName,
       email,
       password,
+      confirmPassword: password,
       phoneNumber: phoneNumber || null,
       role: role || 'VIEWER',
+      organizationName: organizationName || 'Default Org',
+      department: department || null,
     })
     return response.data
   } catch (error) {

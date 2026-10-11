@@ -65,9 +65,16 @@ public class JwtTokenProvider {
     }
 
     /**
-     * Create JWT token with organization ID claim
+     * Generate JWT token with organization ID and role
      */
-    private String createToken(String username, Long organizationId) {
+    public String generateToken(String username, Long organizationId, String role) {
+        return createTokenWithRole(username, organizationId, role);
+    }
+
+    /**
+     * Create JWT token with organization ID and role claims
+     */
+    private String createTokenWithRole(String username, Long organizationId, String role) {
         Date now = new Date();
         Date expiryDate = new Date(now.getTime() + jwtExpirationMs);
 
@@ -76,6 +83,7 @@ public class JwtTokenProvider {
         return Jwts.builder()
                 .subject(username)
                 .claim("organizationId", organizationId)
+                .claim("role", role)
                 .issuedAt(now)
                 .expiration(expiryDate)
                 .signWith(key, SignatureAlgorithm.HS512)
@@ -106,6 +114,26 @@ public class JwtTokenProvider {
         } catch (IllegalArgumentException ex) {
             log.error("JWT claims string is empty", ex);
             throw new JwtException("JWT claims string is empty");
+        }
+    }
+
+    /**
+     * Get role from JWT token
+     */
+    public String getRoleFromToken(String token) {
+        try {
+            SecretKey key = Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8));
+            Object roleObj = Jwts.parser()
+                    .verifyWith(key)
+                    .build()
+                    .parseSignedClaims(token)
+                    .getPayload()
+                    .get("role");
+            
+            return roleObj != null ? roleObj.toString() : null;
+        } catch (JwtException ex) {
+            log.error("Error extracting role from token: {}", ex.getMessage());
+            return null;
         }
     }
 

@@ -168,7 +168,9 @@ const Register = () => {
         formData.email,
         formData.password,
         formData.phoneNumber,
-        formData.role
+        formData.role,
+        formData.organizationName,
+        formData.department
       )
 
       if (response.success) {
