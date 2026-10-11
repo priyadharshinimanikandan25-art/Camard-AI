@@ -6,12 +6,14 @@ import com.example.camard.AI.entity.Camera;
 import com.example.camard.AI.entity.Organization;
 import com.example.camard.AI.enums.CameraStatus;
 import com.example.camard.AI.enums.CameraType;
+import com.example.camard.AI.event.CameraStatusChangedEvent;
 import com.example.camard.AI.repository.CameraRepository;
 import com.example.camard.AI.repository.CameraLocationRepository;
 import com.example.camard.AI.repository.OrganizationRepository;
 import com.example.camard.AI.service.CameraService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,6 +32,7 @@ public class CameraServiceImpl implements CameraService {
     private final CameraRepository cameraRepository;
     private final CameraLocationRepository locationRepository;
     private final OrganizationRepository organizationRepository;
+    private final ApplicationEventPublisher eventPublisher;
     
     @Override
     public Camera createCamera(CameraDTO dto) {
@@ -134,9 +137,24 @@ public class CameraServiceImpl implements CameraService {
     @Override
     public Camera updateCameraStatus(Long id, CameraStatus status) {
         Camera camera = getCameraById(id);
+        CameraStatus previousStatus = camera.getStatus();
+        
         camera.setStatus(status);
         camera.setLastActive(LocalDateTime.now());
-        return cameraRepository.save(camera);
+        camera = cameraRepository.save(camera);
+        
+        // Publish camera status changed event if status actually changed
+        if (!previousStatus.equals(status)) {
+            eventPublisher.publishEvent(new CameraStatusChangedEvent(
+                    this,
+                    camera.getId(),
+                    camera.getOrganization().getId(),
+                    status,
+                    previousStatus
+            ));
+        }
+        
+        return camera;
     }
     
     @Override

@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import { AuthProvider } from './context/AuthContext'
+import { NotificationProvider } from './context/NotificationContext'
 import ProtectedRoute from './components/ProtectedRoute'
 
 // Auth Pages - Eagerly loaded
@@ -22,7 +23,7 @@ const CameraLocations = lazy(() => import('./pages/locations/CameraLocations'))
 const LiveMonitoring = lazy(() => import('./pages/LiveMonitoring'))
 const MultiCameraMonitoring = lazy(() => import('./pages/MultiCameraMonitoring'))
 const Incidents = lazy(() => import('./pages/Incidents'))
-const Notifications = lazy(() => import('./pages/Notifications'))
+const NotificationCenter = lazy(() => import('./pages/NotificationCenter'))
 const Reports = lazy(() => import('./pages/Reports'))
 const Analytics = lazy(() => import('./pages/Analytics'))
 const Settings = lazy(() => import('./pages/Settings'))
@@ -40,7 +41,8 @@ const LoadingSpinner = () => (
 function App() {
   return (
     <AuthProvider>
-      <Router>
+      <NotificationProvider>
+        <Router>
         <Toaster
           position="top-right"
           toastOptions={{
@@ -178,7 +180,7 @@ function App() {
               path="/notifications"
               element={
                 <ProtectedRoute>
-                  <Notifications />
+                  <NotificationCenter />
                 </ProtectedRoute>
               }
             />
@@ -217,6 +219,7 @@ function App() {
           </Routes>
         </Suspense>
       </Router>
+      </NotificationProvider>
     </AuthProvider>
   )
 }

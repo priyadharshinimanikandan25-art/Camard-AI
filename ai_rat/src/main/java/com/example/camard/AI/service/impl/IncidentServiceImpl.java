@@ -5,12 +5,16 @@ import com.example.camard.AI.dto.incident.IncidentStatusUpdateRequest;
 import com.example.camard.AI.dto.risk.RiskScoringResult;
 import com.example.camard.AI.entity.*;
 import com.example.camard.AI.enums.IncidentStatus;
+import com.example.camard.AI.event.IncidentAcknowledgedEvent;
+import com.example.camard.AI.event.IncidentCreatedEvent;
+import com.example.camard.AI.event.IncidentResolvedEvent;
 import com.example.camard.AI.repository.*;
 import com.example.camard.AI.service.IncidentService;
 import com.example.camard.AI.service.LLMSummaryService;
 import com.example.camard.AI.service.RiskScoringService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,6 +32,7 @@ public class IncidentServiceImpl implements IncidentService {
     private final CameraRepository cameraRepository;
     private final OrganizationRepository organizationRepository;
     private final UserRepository userRepository;
+    private final ApplicationEventPublisher eventPublisher;
     private final RiskScoringService riskScoringService;
     private final LLMSummaryService llmSummaryService;
     
@@ -62,7 +67,20 @@ public class IncidentServiceImpl implements IncidentService {
                 .status(IncidentStatus.NEW)
                 .build();
         
-        return incidentRepository.save(incident);
+        incident = incidentRepository.save(incident);
+        
+        // Publish incident created event for real-time notifications
+        eventPublisher.publishEvent(new IncidentCreatedEvent(
+                this,
+                incident.getId(),
+                incident.getCamera().getId(),
+                incident.getOrganization().getId(),
+                incident.getRiskLevel(),
+                incident.getDetectedObject(),
+                incident.getDetectedAt()
+        ));
+        
+        return incident;
     }
     
     @Override
@@ -242,7 +260,17 @@ public class IncidentServiceImpl implements IncidentService {
             incident.setNotes(notes);
         }
         
-        return incidentRepository.save(incident);
+        incident = incidentRepository.save(incident);
+        
+        // Publish incident acknowledged event
+        eventPublisher.publishEvent(new IncidentAcknowledgedEvent(
+                this,
+                incident.getId(),
+                incident.getOrganization().getId(),
+                userName
+        ));
+        
+        return incident;
     }
     
     @Override
@@ -286,7 +314,17 @@ public class IncidentServiceImpl implements IncidentService {
             incident.setNotes(resolutionNotes);
         }
         
-        return incidentRepository.save(incident);
+        incident = incidentRepository.save(incident);
+        
+        // Publish incident resolved event
+        eventPublisher.publishEvent(new IncidentResolvedEvent(
+                this,
+                incident.getId(),
+                incident.getOrganization().getId(),
+                userName
+        ));
+        
+        return incident;
     }
     
     @Override

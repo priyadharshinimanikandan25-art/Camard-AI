@@ -1,5 +1,6 @@
 package com.example.camard.AI.controller;
 
+import com.example.camard.AI.component.SseEmitterRegistry;
 import com.example.camard.AI.dto.ApiResponse;
 import com.example.camard.AI.dto.notification.NotificationResponse;
 import com.example.camard.AI.dto.notification.NotificationMarkReadRequest;
@@ -10,8 +11,12 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -29,6 +34,7 @@ import java.util.stream.Collectors;
 public class NotificationController {
     
     private final NotificationService notificationService;
+    private final SseEmitterRegistry sseEmitterRegistry;
     
     /**
      * Get all notifications for current user
@@ -319,6 +325,53 @@ public class NotificationController {
                             500
                     ));
         }
+    }
+    
+    /**
+     * SSE endpoint for real-time notifications
+     */
+    @GetMapping("/stream")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SECURITY_OFFICER', 'MANAGER', 'OPERATOR', 'VIEWER')")
+    public SseEmitter subscribeToNotifications() {
+        log.info("Client subscribing to SSE notifications");
+        
+        Long userId = getCurrentUserId();
+        SseEmitter emitter = new SseEmitter(300000L); // 5 minute timeout
+        
+        sseEmitterRegistry.register(userId, emitter);
+        
+        // Send a connect acknowledgement
+        try {
+            emitter.send(SseEmitter.event()
+                    .id(String.valueOf(System.currentTimeMillis()))
+                    .name("connect")
+                    .data("Connected to notification stream")
+                    .comment("SSE connection established"));
+            log.info("SSE connection established for user: {}", userId);
+        } catch (IOException e) {
+            log.error("Error sending initial SSE event: {}", e.getMessage());
+            sseEmitterRegistry.remove(userId);
+            throw new RuntimeException("Failed to establish SSE connection", e);
+        }
+        
+        return emitter;
+    }
+    
+    /**
+     * Get current authenticated user ID from security context
+     */
+    private Long getCurrentUserId() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated()) {
+            throw new RuntimeException("User not authenticated");
+        }
+        
+        Object principal = auth.getPrincipal();
+        if (principal instanceof com.example.camard.AI.entity.User) {
+            return ((com.example.camard.AI.entity.User) principal).getId();
+        }
+        
+        throw new RuntimeException("Unable to extract user ID from authentication");
     }
     
     /**

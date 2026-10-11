@@ -1,10 +1,10 @@
 import { useState, useContext, useEffect } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { AuthContext } from '../../context/AuthContext'
+import NotificationBell from '../NotificationBell'
 import {
   FaVideo,
   FaSearch,
-  FaBell,
   FaUser,
   FaSignOutAlt,
   FaTachometerAlt,
@@ -160,53 +160,7 @@ const DashboardLayout = ({ children }) => {
             </div>
 
             {/* Notifications */}
-            <div className="relative">
-              <button
-                onClick={() => setNotificationOpen(!notificationOpen)}
-                className="relative p-2 hover:bg-white/10 rounded-lg transition-colors"
-              >
-                <FaBell className="text-gray-400 text-xl" />
-                <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full animate-pulse"></span>
-              </button>
-
-              {notificationOpen && (
-                <>
-                  <div
-                    className="fixed inset-0 z-10"
-                    onClick={() => setNotificationOpen(false)}
-                  ></div>
-                  <div className="absolute right-0 mt-2 w-80 glassmorphism rounded-xl shadow-2xl border border-white/10 z-20">
-                    <div className="p-4 border-b border-white/10">
-                      <h3 className="font-semibold text-white">Notifications</h3>
-                    </div>
-                    <div className="max-h-96 overflow-y-auto">
-                      {notifications.map((notif) => (
-                        <div
-                          key={notif.id}
-                          className="p-4 hover:bg-white/5 border-b border-white/5 cursor-pointer transition-colors"
-                        >
-                          <div className="flex items-start gap-3">
-                            <FaBell className={`mt-1 ${getNotificationColor(notif.type)}`} />
-                            <div className="flex-1">
-                              <p className="text-sm text-gray-300">{notif.message}</p>
-                              <p className="text-xs text-gray-500 mt-1">{notif.time}</p>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                    <div className="p-3 border-t border-white/10">
-                      <Link
-                        to="/notifications"
-                        className="block text-center text-sm text-primary hover:text-cyan-400 transition-colors"
-                      >
-                        View All Notifications
-                      </Link>
-                    </div>
-                  </div>
-                </>
-              )}
-            </div>
+            <NotificationBell />
 
             {/* Profile */}
             <div className="relative">
