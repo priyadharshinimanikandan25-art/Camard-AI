@@ -16,6 +16,10 @@ const ManagerDashboard = lazy(() => import('./pages/dashboards/ManagerDashboard'
 const OperatorDashboard = lazy(() => import('./pages/dashboards/OperatorDashboard'))
 const ViewerDashboard = lazy(() => import('./pages/dashboards/ViewerDashboard'))
 const RealtimeDashboard = lazy(() => import('./pages/RealtimeDashboard'))
+const CrowdDetectionDashboard = lazy(() => import('./pages/CrowdDetectionDashboard'))
+const AnalyticsDashboard = lazy(() => import('./pages/dashboards/AnalyticsDashboard'))
+const PerformanceDashboard = lazy(() => import('./pages/dashboards/PerformanceDashboard'))
+const IncidentReport = lazy(() => import('./pages/reports/IncidentReport'))
 
 const CameraManagement = lazy(() => import('./pages/cameras/CameraManagement'))
 const CameraLocations = lazy(() => import('./pages/locations/CameraLocations'))
@@ -149,6 +153,38 @@ function App() {
               element={
                 <ProtectedRoute>
                   <RealtimeDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/dashboards/crowd-detection"
+              element={
+                <ProtectedRoute>
+                  <CrowdDetectionDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/dashboards/analytics"
+              element={
+                <ProtectedRoute allowedRoles={['VIEWER', 'ANALYST', 'MANAGER', 'ADMIN']}>
+                  <AnalyticsDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/dashboards/performance"
+              element={
+                <ProtectedRoute allowedRoles={['VIEWER', 'ANALYST', 'MANAGER', 'ADMIN']}>
+                  <PerformanceDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/reports/incidents"
+              element={
+                <ProtectedRoute allowedRoles={['VIEWER', 'ANALYST', 'MANAGER', 'ADMIN']}>
+                  <IncidentReport />
                 </ProtectedRoute>
               }
             />
