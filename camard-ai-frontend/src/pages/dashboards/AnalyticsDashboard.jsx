@@ -57,6 +57,7 @@ const AnalyticsDashboard = () => {
         setError(null)
 
         const params = {
+          organizationId: user?.organizationId,
           startDate: formatDateForAPI(startDate),
           endDate: formatDateForAPI(endDate),
           groupBy,

@@ -1,0 +1,104 @@
+{
+  "phase": "Phase 7 Analytics",
+  "iteration": 1,
+  "timestamp": "2026-10-11T15:00:00+05:30",
+  "status": "INTEGRATION_ISSUES_FOUND",
+  "findings": [
+    {
+      "id": "INTEGRATION-001",
+      "title": "Endpoint Path Mismatch - incident-trends",
+      "severity": "CRITICAL",
+      "description": "Frontend calls /v1/analytics/incident-trends but backend endpoint is /api/v1/analytics/trends",
+      "component": "AnalyticsController + analyticsService.js",
+      "expected": "GET /api/v1/analytics/incident-trends",
+      "actual": "GET /api/v1/analytics/trends",
+      "frontend_file": "camard-ai-frontend/src/services/analyticsService.js:14",
+      "backend_file": "ai_rat/src/main/java/com/example/camard/AI/controller/AnalyticsController.java:48",
+      "impact": "Incident trends API call will fail with 404 Not Found"
+    },
+    {
+      "id": "INTEGRATION-002",
+      "title": "Endpoint Path Mismatch - detection-accuracy",
+      "severity": "CRITICAL",
+      "description": "Frontend calls /v1/analytics/detection-accuracy but backend endpoint is /api/v1/analytics/accuracy",
+      "component": "AnalyticsController + analyticsService.js",
+      "expected": "GET /api/v1/analytics/detection-accuracy",
+      "actual": "GET /api/v1/analytics/accuracy",
+      "frontend_file": "camard-ai-frontend/src/services/analyticsService.js:66",
+      "backend_file": "ai_rat/src/main/java/com/example/camard/AI/controller/AnalyticsController.java:158",
+      "impact": "Detection accuracy API call will fail with 404 Not Found"
+    },
+    {
+      "id": "INTEGRATION-003",
+      "title": "Endpoint Path Mismatch - organization-metrics",
+      "severity": "CRITICAL",
+      "description": "Frontend calls /v1/analytics/organization-metrics but backend endpoint is /api/v1/analytics/summary",
+      "component": "AnalyticsController + analyticsService.js",
+      "expected": "GET /api/v1/analytics/organization-metrics",
+      "actual": "GET /api/v1/analytics/summary",
+      "frontend_file": "camard-ai-frontend/src/services/analyticsService.js:78",
+      "backend_file": "ai_rat/src/main/java/com/example/camard/AI/controller/AnalyticsController.java:198",
+      "impact": "Organization metrics API call will fail with 404 Not Found"
+    },
+    {
+      "id": "INTEGRATION-004",
+      "title": "Missing organizationId Parameter",
+      "severity": "CRITICAL",
+      "description": "Frontend does not pass organizationId parameter but all backend endpoints require it as @RequestParam",
+      "component": "AnalyticsController + AnalyticsDashboard.jsx",
+      "expected": "params should include organizationId: user.organizationId",
+      "actual": "params only include startDate, endDate, groupBy",
+      "frontend_file": "camard-ai-frontend/src/pages/dashboards/AnalyticsDashboard.jsx:63-67",
+      "backend_file": "ai_rat/src/main/java/com/example/camard/AI/controller/AnalyticsController.java:43",
+      "impact": "All analytics API calls will fail with 400 Bad Request (missing required parameter)"
+    },
+    {
+      "id": "INTEGRATION-005",
+      "title": "IncidentTrendDTO Field Name Mismatch",
+      "severity": "HIGH",
+      "description": "Frontend expects d.totalIncidents or d.count, DTO has 'count' field but frontend also expects 'date' label",
+      "component": "IncidentTrendDTO + AnalyticsDashboard.jsx",
+      "expected": "trends.map(d => d.date || d.period || d.count)",
+      "actual": "DTO has 'period', 'count', 'periodStart', 'highCount', 'mediumCount', 'lowCount'",
+      "frontend_file": "camard-ai-frontend/src/pages/dashboards/AnalyticsDashboard.jsx:98",
+      "backend_file": "ai_rat/src/main/java/com/example/camard/AI/dto/analytics/IncidentTrendDTO.java",
+      "impact": "Chart labels will be empty or use period (e.g., '2024-01-01' instead of formatted date)",
+      "note": "Frontend uses d.totalIncidents but DTO only has d.count for total"
+    },
+    {
+      "id": "INTEGRATION-006",
+      "title": "SeverityBreakdownDTO is Single Object, Not Array",
+      "severity": "HIGH",
+      "description": "Backend returns single SeverityBreakdownDTO object but frontend expects array of breakdown items",
+      "component": "AnalyticsController + AnalyticsDashboard.jsx",
+      "expected": "Response type: List<SeverityBreakdownDTO>",
+      "actual": "Response type: SeverityBreakdownDTO (single object)",
+      "frontend_file": "camard-ai-frontend/src/pages/dashboards/AnalyticsDashboard.jsx:110",
+      "backend_file": "ai_rat/src/main/java/com/example/camard/AI/controller/AnalyticsController.java:131",
+      "impact": "Frontend checks 'Array.isArray(breakdown)' which will be false, chart will not render"
+    },
+    {
+      "id": "INTEGRATION-007",
+      "title": "Response Wrapper Structure",
+      "severity": "MEDIUM",
+      "description": "Frontend extracts metricsData?.data or metricsData; backend wraps response in ApiResponse<T>",
+      "component": "All analytics endpoints + AnalyticsDashboard.jsx",
+      "expected": "Frontend should handle: response.data.success, response.data.data",
+      "actual": "Frontend gets ApiResponse object with {success, message, data, status}",
+      "frontend_file": "camard-ai-frontend/src/pages/dashboards/AnalyticsDashboard.jsx:74-79",
+      "backend_file": "ai_rat/src/main/java/com/example/camard/AI/dto/ApiResponse.java",
+      "note": "This is handled by the fallback logic (metricsData?.data || metricsData) so frontend works, but less efficient"
+    }
+  ],
+  "build_status": {
+    "backend": "SUCCESS",
+    "frontend": "NOT_BUILT",
+    "notes": "Backend compiled successfully from previous build.log. Frontend build not attempted in iteration 1."
+  },
+  "recommendations": [
+    "Fix endpoint paths to match frontend expectations",
+    "Add organizationId parameter to all frontend API calls",
+    "Verify response shape for aggregated metrics (list vs single object)",
+    "Update DTO field names if needed to match frontend expectations"
+  ]
+}

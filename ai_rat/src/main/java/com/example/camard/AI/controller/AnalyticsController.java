@@ -2,17 +2,22 @@ package com.example.camard.AI.controller;
 
 import com.example.camard.AI.dto.ApiResponse;
 import com.example.camard.AI.dto.analytics.*;
+import com.example.camard.AI.entity.User;
 import com.example.camard.AI.service.AnalyticsService;
+import com.example.camard.AI.service.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 /**
  * REST Controller for analytics endpoints
@@ -26,6 +31,25 @@ import java.util.List;
 public class AnalyticsController {
 
     private final AnalyticsService analyticsService;
+    private final UserService userService;
+
+    /**
+     * Get current user's organization ID from JWT
+     */
+    private Long getCurrentUserOrganizationId() {
+        try {
+            Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+            if (auth == null || !auth.isAuthenticated()) {
+                throw new RuntimeException("User not authenticated");
+            }
+            String email = auth.getName();
+            User currentUser = userService.getUserByEmail(email);
+            return currentUser.getOrganization().getId();
+        } catch (Exception e) {
+            log.error("Error getting organization ID from JWT: {}", e.getMessage());
+            throw new RuntimeException("Unable to determine organization");
+        }
+    }
 
     /**
      * Get incident trends over time
@@ -37,13 +61,18 @@ public class AnalyticsController {
      * @param groupBy grouping period: DAY, WEEK, or MONTH (optional, defaults to DAY)
      * @return list of incident trends
      */
-    @GetMapping("/trends")
+    @GetMapping("/incident-trends")
     @PreAuthorize("hasAnyRole('VIEWER','ANALYST','MANAGER','ADMIN')")
     public ResponseEntity<ApiResponse<List<IncidentTrendDTO>>> getIncidentTrends(
-            @RequestParam Long organizationId,
+            @RequestParam(required = false) Long organizationId,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endDate,
             @RequestParam(required = false, defaultValue = "DAY") String groupBy) {
+
+        // Use provided organizationId or extract from JWT
+        if (organizationId == null) {
+            organizationId = getCurrentUserOrganizationId();
+        }
 
         log.info("Fetching incident trends for organization: {}, groupBy: {}", organizationId, groupBy);
 
@@ -78,9 +107,14 @@ public class AnalyticsController {
     @GetMapping("/crowd-metrics")
     @PreAuthorize("hasAnyRole('VIEWER','ANALYST','MANAGER','ADMIN')")
     public ResponseEntity<ApiResponse<CrowdMetricsDTO>> getCrowdMetrics(
-            @RequestParam Long organizationId,
+            @RequestParam(required = false) Long organizationId,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endDate) {
+
+        // Use provided organizationId or extract from JWT
+        if (organizationId == null) {
+            organizationId = getCurrentUserOrganizationId();
+        }
 
         log.info("Fetching crowd metrics for organization: {}", organizationId);
 
@@ -115,9 +149,14 @@ public class AnalyticsController {
     @GetMapping("/camera-status")
     @PreAuthorize("hasAnyRole('VIEWER','ANALYST','MANAGER','ADMIN')")
     public ResponseEntity<ApiResponse<List<CameraStatusDTO>>> getCameraStatus(
-            @RequestParam Long organizationId,
+            @RequestParam(required = false) Long organizationId,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endDate) {
+
+        // Use provided organizationId or extract from JWT
+        if (organizationId == null) {
+            organizationId = getCurrentUserOrganizationId();
+        }
 
         log.info("Fetching camera status for organization: {}", organizationId);
 
@@ -147,22 +186,46 @@ public class AnalyticsController {
      * @param organizationId organization ID (required)
      * @param startDate start of date range (optional, defaults to 30 days ago)
      * @param endDate end of date range (optional, defaults to now)
-     * @return severity breakdown
+     * @return list of severity breakdown items
      */
     @GetMapping("/severity-breakdown")
     @PreAuthorize("hasAnyRole('VIEWER','ANALYST','MANAGER','ADMIN')")
-    public ResponseEntity<ApiResponse<SeverityBreakdownDTO>> getSeverityBreakdown(
-            @RequestParam Long organizationId,
+    public ResponseEntity<ApiResponse<List<Map<String, Object>>>> getSeverityBreakdown(
+            @RequestParam(required = false) Long organizationId,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endDate) {
+
+        // Use provided organizationId or extract from JWT
+        if (organizationId == null) {
+            organizationId = getCurrentUserOrganizationId();
+        }
 
         log.info("Fetching severity breakdown for organization: {}", organizationId);
 
         try {
             SeverityBreakdownDTO breakdown = analyticsService.getSeverityBreakdown(organizationId, startDate, endDate);
+            
+            // Transform into list format for frontend
+            List<Map<String, Object>> breakdownList = new java.util.ArrayList<>();
+            breakdownList.add(java.util.Map.of(
+                    "severity", "HIGH",
+                    "level", "HIGH",
+                    "count", breakdown.getHighCount()
+            ));
+            breakdownList.add(java.util.Map.of(
+                    "severity", "MEDIUM",
+                    "level", "MEDIUM",
+                    "count", breakdown.getMediumCount()
+            ));
+            breakdownList.add(java.util.Map.of(
+                    "severity", "LOW",
+                    "level", "LOW",
+                    "count", breakdown.getLowCount()
+            ));
+            
             return ResponseEntity.ok(new ApiResponse<>(
                     "Severity breakdown retrieved successfully",
-                    breakdown,
+                    breakdownList,
                     true,
                     200
             ));
@@ -186,12 +249,17 @@ public class AnalyticsController {
      * @param endDate end of date range (optional, defaults to now)
      * @return detection accuracy metrics
      */
-    @GetMapping("/accuracy")
+    @GetMapping("/detection-accuracy")
     @PreAuthorize("hasAnyRole('VIEWER','ANALYST','MANAGER','ADMIN')")
     public ResponseEntity<ApiResponse<DetectionAccuracyDTO>> getDetectionAccuracy(
-            @RequestParam Long organizationId,
+            @RequestParam(required = false) Long organizationId,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endDate) {
+
+        // Use provided organizationId or extract from JWT
+        if (organizationId == null) {
+            organizationId = getCurrentUserOrganizationId();
+        }
 
         log.info("Fetching detection accuracy for organization: {}", organizationId);
 
@@ -223,12 +291,17 @@ public class AnalyticsController {
      * @param endDate end of date range (optional, defaults to now)
      * @return organization metrics
      */
-    @GetMapping("/summary")
+    @GetMapping("/organization-metrics")
     @PreAuthorize("hasAnyRole('VIEWER','ANALYST','MANAGER','ADMIN')")
     public ResponseEntity<ApiResponse<OrganizationMetricsDTO>> getOrganizationMetrics(
-            @RequestParam Long organizationId,
+            @RequestParam(required = false) Long organizationId,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endDate) {
+
+        // Use provided organizationId or extract from JWT
+        if (organizationId == null) {
+            organizationId = getCurrentUserOrganizationId();
+        }
 
         log.info("Fetching organization metrics for organization: {}", organizationId);
 

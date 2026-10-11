@@ -43,6 +43,7 @@ const PerformanceDashboard = () => {
         setError(null)
 
         const params = {
+          organizationId: user?.organizationId,
           startDate: formatDateForAPI(startDate),
           endDate: formatDateForAPI(endDate),
           groupBy,

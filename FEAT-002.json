@@ -1,0 +1,158 @@
+{
+  "phase": "Phase 7 Analytics",
+  "iteration": 1,
+  "timestamp": "2026-10-11T15:00:00+05:30",
+  "status": "VERIFICATION_COMPLETE",
+  "cross_feature_analysis": {
+    "title": "FEAT-001 (Analytics) + FEAT-002 (Auth/RBAC) Integration Verification",
+    "findings": [
+      {
+        "id": "CROSS-001",
+        "title": "JWT Token Integration",
+        "status": "OK",
+        "description": "Frontend analyticsService imports apiClient which includes JWT interceptor",
+        "frontend_file": "camard-ai-frontend/src/services/api.js:11-21",
+        "backend_verification": "AnalyticsController has @PreAuthorize('hasAnyRole(VIEWER,ANALYST,MANAGER,ADMIN)')",
+        "result": "JWT token will be sent in Authorization header, backend auth will validate"
+      },
+      {
+        "id": "CROSS-002",
+        "title": "Role-Based Access Control",
+        "status": "OK",
+        "description": "Backend endpoints require VIEWER/ANALYST/MANAGER/ADMIN roles",
+        "backend_file": "ai_rat/src/main/java/com/example/camard/AI/controller/AnalyticsController.java",
+        "note": "All endpoints have identical @PreAuthorize annotation"
+      },
+      {
+        "id": "CROSS-003",
+        "title": "Error Handling - 403 Forbidden",
+        "status": "OK",
+        "description": "Frontend apiClient has handler for 403 status code",
+        "frontend_file": "camard-ai-frontend/src/services/api.js:39-41",
+        "backend_verification": "@PreAuthorize will throw AccessDeniedException if user lacks role",
+        "result": "User will see 'Access Denied' toast message"
+      },
+      {
+        "id": "CROSS-004",
+        "title": "Error Handling - 401 Unauthorized",
+        "status": "OK",
+        "description": "Frontend apiClient handles 401 and clears session",
+        "frontend_file": "camard-ai-frontend/src/services/api.js:34-38",
+        "backend_verification": "Spring Security returns 401 if JWT is invalid/expired",
+        "result": "User will be redirected to /login"
+      }
+    ]
+  },
+  "dto_response_shape_verification": {
+    "status": "PARTIAL_ISSUES",
+    "checks": [
+      {
+        "endpoint": "incident-trends",
+        "backend_response_type": "List<IncidentTrendDTO>",
+        "backend_fields": ["period", "count", "periodStart", "highCount", "mediumCount", "lowCount"],
+        "frontend_expects": ["date", "period", "totalIncidents", "count", "highSeverity"],
+        "wrapper": "ApiResponse<List<IncidentTrendDTO>>",
+        "frontend_extracts": "response.data.data || response.data",
+        "status": "FIELD_MISMATCH"
+      },
+      {
+        "endpoint": "crowd-metrics",
+        "backend_response_type": "CrowdMetricsDTO",
+        "frontend_expects": "CrowdMetricsDTO object",
+        "wrapper": "ApiResponse<CrowdMetricsDTO>",
+        "frontend_extracts": "response.data.data || response.data",
+        "status": "OK"
+      },
+      {
+        "endpoint": "camera-status",
+        "backend_response_type": "List<CameraStatusDTO>",
+        "frontend_expects": "Array with incidentCount field",
+        "wrapper": "ApiResponse<List<CameraStatusDTO>>",
+        "frontend_extracts": "response.data.data || response.data",
+        "status": "NEEDS_VERIFICATION"
+      },
+      {
+        "endpoint": "severity-breakdown",
+        "backend_response_type": "SeverityBreakdownDTO (single object)",
+        "frontend_expects": "Array of severity items with {severity, count}",
+        "wrapper": "ApiResponse<SeverityBreakdownDTO>",
+        "frontend_extracts": "response.data.data || response.data",
+        "status": "TYPE_MISMATCH"
+      },
+      {
+        "endpoint": "detection-accuracy",
+        "backend_response_type": "DetectionAccuracyDTO",
+        "frontend_expects": "DetectionAccuracyDTO object",
+        "wrapper": "ApiResponse<DetectionAccuracyDTO>",
+        "frontend_extracts": "response.data.data || response.data",
+        "status": "NEEDS_VERIFICATION"
+      },
+      {
+        "endpoint": "organization-metrics",
+        "backend_response_type": "OrganizationMetricsDTO",
+        "frontend_expects": "OrganizationMetricsDTO object",
+        "wrapper": "ApiResponse<OrganizationMetricsDTO>",
+        "frontend_extracts": "response.data.data || response.data",
+        "status": "NEEDS_VERIFICATION"
+      }
+    ]
+  },
+  "parameter_verification": {
+    "status": "ISSUES_FOUND",
+    "endpoints": [
+      {
+        "endpoint": "incident-trends",
+        "backend_params": ["organizationId (required)", "startDate (optional)", "endDate (optional)", "groupBy (optional, default=DAY)"],
+        "frontend_sends": ["startDate", "endDate", "groupBy"],
+        "missing": ["organizationId"],
+        "status": "MISSING_REQUIRED"
+      },
+      {
+        "endpoint": "crowd-metrics",
+        "backend_params": ["organizationId (required)", "startDate (optional)", "endDate (optional)"],
+        "frontend_sends": ["startDate", "endDate", "groupBy"],
+        "missing": ["organizationId"],
+        "extra": ["groupBy"],
+        "status": "MISSING_REQUIRED"
+      },
+      {
+        "endpoint": "camera-status",
+        "backend_params": ["organizationId (required)", "startDate (optional)", "endDate (optional)"],
+        "frontend_sends": ["startDate", "endDate", "groupBy"],
+        "missing": ["organizationId"],
+        "extra": ["groupBy"],
+        "status": "MISSING_REQUIRED"
+      },
+      {
+        "endpoint": "severity-breakdown",
+        "backend_params": ["organizationId (required)", "startDate (optional)", "endDate (optional)"],
+        "frontend_sends": ["startDate", "endDate", "groupBy"],
+        "missing": ["organizationId"],
+        "extra": ["groupBy"],
+        "status": "MISSING_REQUIRED"
+      },
+      {
+        "endpoint": "detection-accuracy",
+        "backend_params": ["organizationId (required)", "startDate (optional)", "endDate (optional)"],
+        "frontend_sends": ["startDate", "endDate", "groupBy"],
+        "missing": ["organizationId"],
+        "extra": ["groupBy"],
+        "status": "MISSING_REQUIRED"
+      },
+      {
+        "endpoint": "organization-metrics",
+        "backend_params": ["organizationId (required)", "startDate (optional)", "endDate (optional)"],
+        "frontend_sends": ["startDate", "endDate", "groupBy"],
+        "missing": ["organizationId"],
+        "extra": ["groupBy"],
+        "status": "MISSING_REQUIRED"
+      }
+    ]
+  },
+  "next_steps": [
+    "CRITICAL: Fix endpoint paths (3 endpoints have wrong paths)",
+    "CRITICAL: Add organizationId parameter to frontend API calls",
+    "HIGH: Verify and fix DTO field names and response shapes",
+    "MEDIUM: Rebuild backend and frontend to verify all fixes"
+  ]
+}

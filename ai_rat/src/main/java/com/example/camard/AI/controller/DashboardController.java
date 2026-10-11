@@ -64,10 +64,11 @@ public class DashboardController {
     public ResponseEntity<Map<String, Object>> getDashboardOverview() {
         Map<String, Object> response = new HashMap<>();
         try {
-            Map<String, Object> overview = analyticsService.getDashboardAnalytics();
-            response.put("success", true);
-            response.put("data", overview);
-            return ResponseEntity.ok(response);
+            // Note: getDashboardAnalytics() is not implemented in AnalyticsService
+            // This endpoint is deprecated. Use /api/v1/analytics/* endpoints instead.
+            response.put("success", false);
+            response.put("message", "This endpoint is deprecated. Please use /api/v1/analytics/* endpoints.");
+            return ResponseEntity.badRequest().body(response);
         } catch (Exception e) {
             response.put("success", false);
             response.put("message", e.getMessage());
