@@ -10,7 +10,6 @@ import {
   FaCheckDouble,
   FaEye,
   FaVideo,
-  FaAlarmExclamation,
   FaArrowRight,
   FaComments,
   FaCheckSquare,
@@ -33,7 +32,7 @@ const Notifications = () => {
       message: 'Fire alarm triggered in Building C, Floor 2. Evacuate immediately and alert emergency services.',
       time: '30 secs ago',
       read: false,
-      icon: FaAlarmExclamation,
+      icon: FaExclamationTriangle,
       details: {
         location: 'Building C, Floor 2',
         camera: 'CAM-C-204',

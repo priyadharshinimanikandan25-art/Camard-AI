@@ -13,10 +13,11 @@ import {
   FaBuilding,
   FaVideo,
   FaSpinner,
+  FaChevronDown,
 } from 'react-icons/fa'
 import DashboardLayout from '../../components/layout/DashboardLayout'
 import toast from 'react-hot-toast'
-import { getAllCameras, createCamera, updateCamera, deleteCamera } from '../../services/cameraService'
+import { getAllCameras, createCamera, updateCamera, deleteCamera, updateCameraStatus } from '../../services/cameraService'
 
 const CameraManagement = () => {
   const { user } = useContext(AuthContext)
@@ -27,6 +28,7 @@ const CameraManagement = () => {
   const [filterStatus, setFilterStatus] = useState('ALL')
   const [loading, setLoading] = useState(true)
   const [cameras, setCameras] = useState([])
+  const [updatingStatusId, setUpdatingStatusId] = useState(null)
 
   const [formData, setFormData] = useState({
     cameraName: '',
@@ -154,6 +156,24 @@ const CameraManagement = () => {
         console.error('Delete camera error:', error)
         toast.error(error.response?.data?.message || 'Failed to delete camera')
       }
+    }
+  }
+
+  const handleStatusChange = async (cameraId, newStatus) => {
+    try {
+      setUpdatingStatusId(cameraId)
+      const response = await updateCameraStatus(cameraId, newStatus)
+      if (response.success) {
+        toast.success('Camera status updated successfully!')
+        loadCameras()
+      } else {
+        toast.error(response.message || 'Failed to update camera status')
+      }
+    } catch (error) {
+      console.error('Update camera status error:', error)
+      toast.error(error.response?.data?.message || 'Failed to update camera status')
+    } finally {
+      setUpdatingStatusId(null)
     }
   }
 
@@ -325,17 +345,40 @@ const CameraManagement = () => {
                       </div>
                     </td>
                     <td className="py-4 px-4">
-                      <span
-                        className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                          camera.status === 'ACTIVE'
-                            ? 'bg-green-500/20 text-green-400'
-                            : camera.status === 'MAINTENANCE'
-                            ? 'bg-yellow-500/20 text-yellow-400'
-                            : 'bg-red-500/20 text-red-400'
-                        }`}
-                      >
-                        {camera.status}
-                      </span>
+                      {canManageCameras ? (
+                        <select
+                          value={camera.status}
+                          onChange={(e) => handleStatusChange(camera.id, e.target.value)}
+                          disabled={updatingStatusId === camera.id}
+                          className={`px-3 py-1 rounded-full text-xs font-semibold border cursor-pointer ${
+                            updatingStatusId === camera.id
+                              ? 'opacity-50 cursor-wait'
+                              : camera.status === 'ACTIVE'
+                              ? 'bg-green-500/20 text-green-400 border-green-500/30 hover:bg-green-500/30'
+                              : camera.status === 'MAINTENANCE'
+                              ? 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30 hover:bg-yellow-500/30'
+                              : 'bg-red-500/20 text-red-400 border-red-500/30 hover:bg-red-500/30'
+                          }`}
+                        >
+                          {statusOptions.map((status) => (
+                            <option key={status} value={status}>
+                              {status}
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        <span
+                          className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                            camera.status === 'ACTIVE'
+                              ? 'bg-green-500/20 text-green-400'
+                              : camera.status === 'MAINTENANCE'
+                              ? 'bg-yellow-500/20 text-yellow-400'
+                              : 'bg-red-500/20 text-red-400'
+                          }`}
+                        >
+                          {camera.status}
+                        </span>
+                      )}
                     </td>
                     {canManageCameras && (
                       <td className="py-4 px-4">

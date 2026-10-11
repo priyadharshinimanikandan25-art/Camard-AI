@@ -1,10 +1,8 @@
-import axios from 'axios'
-
-const API_BASE_URL = '/api/cameras'
+import apiClient from './api'
 
 /**
  * Camera Service
- * API calls for camera management
+ * API calls for camera management with JWT authentication
  */
 
 /**
@@ -12,7 +10,7 @@ const API_BASE_URL = '/api/cameras'
  */
 export const getAllCameras = async () => {
   try {
-    const response = await axios.get(API_BASE_URL)
+    const response = await apiClient.get('/cameras')
     return response.data
   } catch (error) {
     console.error('Get cameras error:', error)
@@ -25,7 +23,7 @@ export const getAllCameras = async () => {
  */
 export const getCameraById = async (id) => {
   try {
-    const response = await axios.get(`${API_BASE_URL}/${id}`)
+    const response = await apiClient.get(`/cameras/${id}`)
     return response.data
   } catch (error) {
     console.error('Get camera error:', error)
@@ -38,7 +36,7 @@ export const getCameraById = async (id) => {
  */
 export const createCamera = async (cameraData) => {
   try {
-    const response = await axios.post(API_BASE_URL, cameraData)
+    const response = await apiClient.post('/cameras', cameraData)
     return response.data
   } catch (error) {
     console.error('Create camera error:', error)
@@ -51,7 +49,7 @@ export const createCamera = async (cameraData) => {
  */
 export const updateCamera = async (id, cameraData) => {
   try {
-    const response = await axios.put(`${API_BASE_URL}/${id}`, cameraData)
+    const response = await apiClient.put(`/cameras/${id}`, cameraData)
     return response.data
   } catch (error) {
     console.error('Update camera error:', error)
@@ -64,7 +62,7 @@ export const updateCamera = async (id, cameraData) => {
  */
 export const deleteCamera = async (id) => {
   try {
-    const response = await axios.delete(`${API_BASE_URL}/${id}`)
+    const response = await apiClient.delete(`/cameras/${id}`)
     return response.data
   } catch (error) {
     console.error('Delete camera error:', error)
@@ -77,7 +75,7 @@ export const deleteCamera = async (id) => {
  */
 export const updateCameraStatus = async (id, status) => {
   try {
-    const response = await axios.put(`${API_BASE_URL}/${id}/status?status=${status}`)
+    const response = await apiClient.put(`/cameras/${id}/status?status=${status}`)
     return response.data
   } catch (error) {
     console.error('Update camera status error:', error)
@@ -90,7 +88,7 @@ export const updateCameraStatus = async (id, status) => {
  */
 export const getCamerasByStatus = async (status) => {
   try {
-    const response = await axios.get(`${API_BASE_URL}/status/${status}`)
+    const response = await apiClient.get(`/cameras/status/${status}`)
     return response.data
   } catch (error) {
     console.error('Get cameras by status error:', error)
@@ -103,7 +101,7 @@ export const getCamerasByStatus = async (status) => {
  */
 export const getCameraStats = async () => {
   try {
-    const response = await axios.get(`${API_BASE_URL}/stats`)
+    const response = await apiClient.get('/cameras/stats')
     return response.data
   } catch (error) {
     console.error('Get camera stats error:', error)

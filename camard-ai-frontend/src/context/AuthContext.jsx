@@ -1,32 +1,40 @@
 import { createContext, useState, useEffect } from 'react'
+import * as userService from '../services/userService'
 
 export const AuthContext = createContext()
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null)
-  const [token, setToken] = useState(localStorage.getItem('token'))
+  const [token, setToken] = useState(localStorage.getItem('authToken'))
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    const storedUser = localStorage.getItem('user')
-    if (storedUser && token) {
-      setUser(JSON.parse(storedUser))
+    const initAuth = async () => {
+      const storedToken = localStorage.getItem('authToken')
+      const storedUser = localStorage.getItem('user')
+
+      if (storedToken && storedUser) {
+        setToken(storedToken)
+        setUser(JSON.parse(storedUser))
+      }
+      setLoading(false)
     }
-    setLoading(false)
-  }, [token])
+
+    initAuth()
+  }, [])
 
   const login = (userData, authToken) => {
     setUser(userData)
     setToken(authToken)
     localStorage.setItem('user', JSON.stringify(userData))
-    localStorage.setItem('token', authToken)
+    localStorage.setItem('authToken', authToken)
   }
 
   const logout = () => {
     setUser(null)
     setToken(null)
     localStorage.removeItem('user')
-    localStorage.removeItem('token')
+    localStorage.removeItem('authToken')
   }
 
   const getDashboardPath = (role) => {

@@ -16,7 +16,7 @@ import {
 } from 'react-icons/fa'
 import { motion } from 'framer-motion'
 import toast from 'react-hot-toast'
-import axios from 'axios'
+import * as authService from '../../services/authService'
 
 const Register = () => {
   const navigate = useNavigate()
@@ -163,9 +163,15 @@ const Register = () => {
     setLoading(true)
 
     try {
-      const response = await axios.post('/api/auth/register', formData)
+      const response = await authService.register(
+        formData.fullName,
+        formData.email,
+        formData.password,
+        formData.phoneNumber,
+        formData.role
+      )
 
-      if (response.data.success) {
+      if (response.success) {
         toast.success(
           <div>
             <strong>Registration Successful!</strong>
@@ -179,7 +185,7 @@ const Register = () => {
           navigate('/login')
         }, 3000)
       } else {
-        toast.error(response.data.message || 'Registration failed')
+        toast.error(response.message || 'Registration failed')
       }
     } catch (error) {
       console.error('Registration error:', error)

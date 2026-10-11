@@ -2,9 +2,9 @@ import { useState, useContext } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { AuthContext } from '../../context/AuthContext'
+import * as authService from '../../services/authService'
 import { FaVideo, FaEnvelope, FaLock, FaEye, FaEyeSlash, FaShieldAlt } from 'react-icons/fa'
 import toast from 'react-hot-toast'
-import axios from 'axios'
 
 const Login = () => {
   const [formData, setFormData] = useState({
@@ -31,18 +31,15 @@ const Login = () => {
     setLoading(true)
 
     try {
-      const response = await axios.post('/api/auth/login', {
-        email: formData.email,
-        password: formData.password,
-      })
+      const response = await authService.login(formData.email, formData.password)
 
-      if (response.data.success) {
-        const { token, ...userData } = response.data.data
+      if (response.success) {
+        const { token, ...userData } = response.data
         login(userData, token)
         toast.success('Login successful!')
         navigate(getDashboardPath(userData.role))
       } else {
-        toast.error(response.data.message || 'Login failed')
+        toast.error(response.message || 'Login failed')
       }
     } catch (error) {
       console.error('Login error:', error)
