@@ -10,6 +10,7 @@ import Login from './pages/auth/Login'
 import Register from './pages/auth/Register'
 
 // Lazy load all dashboard and page components
+const SuperAdminDashboard = lazy(() => import('./pages/dashboards/SuperAdminDashboard'))
 const AdminDashboard = lazy(() => import('./pages/dashboards/AdminDashboard'))
 const SecurityOfficerDashboard = lazy(() => import('./pages/dashboards/SecurityOfficerDashboard'))
 const ManagerDashboard = lazy(() => import('./pages/dashboards/ManagerDashboard'))
@@ -78,6 +79,14 @@ function App() {
             <Route path="/register" element={<Register />} />
 
             {/* Role-Based Dashboard Routes - All accessible to any authenticated user */}
+            <Route
+              path="/dashboard/superadmin"
+              element={
+                <ProtectedRoute>
+                  <SuperAdminDashboard />
+                </ProtectedRoute>
+              }
+            />
             <Route
               path="/dashboard/admin"
               element={

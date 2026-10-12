@@ -144,8 +144,10 @@ public class UserService {
         // Generate JWT token with organization ID and role
         String token = jwtTokenProvider.generateToken(request.getEmail(), user.getOrganization().getId(), user.getRole().name());
         log.info("Login successful for user: {}", request.getEmail());
+        log.info("User role from database: {} (type: {})", user.getRole(), user.getRole().getClass().getSimpleName());
+        log.info("User role name: {}", user.getRole().name());
 
-        return LoginResponse.builder()
+        LoginResponse response = LoginResponse.builder()
                 .token(token)
                 .tokenType("Bearer")
                 .userId(user.getId())
@@ -157,6 +159,10 @@ public class UserService {
                 .phoneNumber(user.getPhoneNumber())
                 .department(user.getDepartment())
                 .build();
+
+        log.info("LoginResponse being returned: role={}, roleType={}", response.getRole(), response.getRole() != null ? response.getRole().getClass().getSimpleName() : "null");
+        
+        return response;
     }
 
     /**

@@ -39,8 +39,9 @@ export const AuthProvider = ({ children }) => {
 
   const getDashboardPath = (role) => {
     const paths = {
+      SUPER_ADMIN: '/dashboard/superadmin',
       ADMIN: '/dashboard/admin',
-      SECURITY: '/dashboard/securityofficer',
+      SECURITY_OFFICER: '/dashboard/securityofficer',
       MANAGER: '/dashboard/manager',
       OPERATOR: '/dashboard/operator',
       VIEWER: '/dashboard/viewer',
@@ -48,7 +49,7 @@ export const AuthProvider = ({ children }) => {
     console.log('getDashboardPath called with role:', role)
     console.log('Available paths:', Object.keys(paths))
     console.log('Role matches:', paths[role])
-    const result = paths[role] || '/login'
+    const result = paths[role] || '/dashboard/viewer'
     console.log('Returning path:', result)
     return result
   }

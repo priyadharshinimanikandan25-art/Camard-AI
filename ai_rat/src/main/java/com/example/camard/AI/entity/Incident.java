@@ -102,6 +102,18 @@ public class Incident {
     @Column(name = "llm_summary", columnDefinition = "TEXT")
     private String llmSummary;
     
+    @Column(name = "crowd_count")
+    private Integer crowdCount;
+    
+    @Column(name = "crowd_confidence")
+    private Float crowdConfidence;
+    
+    @Column(name = "detection_metadata", columnDefinition = "TEXT")
+    private String detectionMetadata;
+    
+    @Column(name = "triggered_by", length = 100)
+    private String triggeredBy;
+    
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;

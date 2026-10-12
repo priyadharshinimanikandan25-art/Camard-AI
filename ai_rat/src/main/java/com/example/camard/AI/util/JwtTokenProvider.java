@@ -41,14 +41,7 @@ public class JwtTokenProvider {
     }
 
     /**
-     * Generate JWT token with organization ID
-     */
-    public String generateToken(String username, Long organizationId) {
-        return createToken(username, organizationId);
-    }
-
-    /**
-     * Create JWT token
+     * Create JWT token (basic, without organization ID or role)
      */
     private String createToken(String username) {
         Date now = new Date();

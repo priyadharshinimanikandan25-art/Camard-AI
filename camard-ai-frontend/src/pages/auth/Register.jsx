@@ -209,7 +209,7 @@ const Register = () => {
   const roles = [
     { value: '', label: 'Select Role', disabled: true },
     { value: 'ADMIN', label: 'Admin' },
-    { value: 'SECURITY', label: 'Security Officer' },
+    { value: 'SECURITY_OFFICER', label: 'Security Officer' },
     { value: 'MANAGER', label: 'Manager' },
     { value: 'OPERATOR', label: 'Operator' },
     { value: 'VIEWER', label: 'Viewer' }
